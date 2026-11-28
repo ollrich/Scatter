@@ -38,6 +38,7 @@ import app.scatterto.ui.components.ScatterWordmark
 import app.scatterto.ui.main.MainUiState
 import app.scatterto.ui.theme.BlueskyBlue
 import app.scatterto.ui.theme.MastodonViolet
+import app.scatterto.ui.theme.ScatterTheme
 
 /** Inhalt des Slide-Panels: Account-Kopf + Menüpunkte (§3). [onOpen] navigiert per Route. */
 @Composable
@@ -100,9 +101,9 @@ fun AppDrawerContent(state: MainUiState, onClose: () -> Unit, onOpen: (String) -
 
 @Composable
 private fun DrawerItem(label: String, icon: ImageVector, onClick: () -> Unit) {
-    // Symbol gedämpft, Beschriftung in voller Textfarbe, wie die Nummern vor den Sendern in
-    // 1radioe: Das Symbol begleitet, die Beschriftung trägt. Materials Standard wäre auch die
-    // Beschriftung gedämpft.
+    // Symbol in Markenblau, in beiden Themes wie die blauen Flächen (Entscheidung 2026-11-28),
+    // Beschriftung in voller Textfarbe. Auf Navy tritt das Symbol (3,95:1) hinter die Beschriftung
+    // zurück: Das Symbol begleitet, die Beschriftung trägt.
     NavigationDrawerItem(
         label = { Text(label) },
         icon = { Icon(icon, contentDescription = null) },
@@ -110,7 +111,7 @@ private fun DrawerItem(label: String, icon: ImageVector, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = NavigationDrawerItemDefaults.colors(
-            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedIconColor = ScatterTheme.colors.brand,
             unselectedTextColor = MaterialTheme.colorScheme.onSurface,
         ),
     )

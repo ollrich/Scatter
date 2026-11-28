@@ -23,7 +23,7 @@ Gemeinsame Gestaltung für Ollis Android-Apps. Ursprung ist 1radioe, Scatter set
 | Auswahl | `#DCEBF3` | `#103453` | gewählte Chips, Hinweise, Balken-Grund |
 | Linie | `#D1D3D8` | `#3C4253` | Trennlinien, Ring der runden Knöpfe |
 | Feldrand | `#737B8C` | `#767F94` | Eingabefelder, Schalter aus |
-| Blau als Fläche | `#1A80B6` | `#1A80B6` | gefüllte Knöpfe, Schalter, Fortschritt, Radio |
+| Blau als Fläche | `#1A80B6` | `#1A80B6` | gefüllte Knöpfe, Schalter, Fortschritt, Radio, Menü-Symbole |
 | Blau als Text | `#1A80B6` | `#6CB6E0` | Links, Textknöpfe, Fokus |
 | Mint | `#9AC7BF` | `#9AC7BF` | nur als Fläche (Punkt, Markierung) |
 | Mint als Text | `#2E6B62` | `#9AC7BF` | Bestätigung („Gepostet", „Token gültig") |
@@ -79,7 +79,7 @@ Regeln:
 - **Kopfzeile:** runder Knopf links, dann Titel. Rechts nur Aktionen; ein Logo, das man nicht antippen kann, gehört nicht in diese Zone.
 - **Wortmarke mit Logo:** das Logo hinter dem Namen, so beginnt der Name auf derselben Fluchtlinie wie die Titel der Unterseiten. In Scatter sitzt der große Quellpunkt auf der Grundlinie, wie ein Satzpunkt. Zentriert (z. B. „Über") steht das Logo über dem Namen.
 - **Chips:** gewählt mit Haken, nicht nur mit Farbe.
-- **Symbole vor Menü- und Listeneinträgen** in „Text gedämpft", die Beschriftung in voller Textfarbe, wie die Nummern vor den Sendern in 1radioe: Das Symbol begleitet, die Beschriftung trägt. Blau bleibt Links und Bedienflächen vorbehalten.
+- **Symbole vor Menüeinträgen** in Markenblau `#1A80B6`, in beiden Themes, die Beschriftung in voller Textfarbe. Auf Navy tritt das Symbol mit 3,95:1 hinter die Beschriftung zurück: Das Symbol begleitet, die Beschriftung trägt. Verworfen: Hellblau war zu laut, Mint fehlte der Bezug zur Marke.
 
 ## Barrierefreiheit, Mindeststandard
 

@@ -65,6 +65,8 @@ Seit V1:
   Offen: Screenshots (README, F-Droid) im neuen Design, macht der Nutzer.
 - **v1.1.1** (2026-11-28): Menü-Symbole in der gedämpften Textfarbe (dunkel Mint, hell
   `#3D4A66`) statt Blau, wie die Nummern vor den Sendern in 1radioe.
+- **v1.1.2** (2026-11-28): Menü-Symbole in Markenblau `#1A80B6`, in beiden Themes (statt Mint
+  bzw. `#3D4A66` aus 1.1.1).
 
 ## Offen nach V1
 

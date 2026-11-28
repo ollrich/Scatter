@@ -81,9 +81,15 @@ class ColorContrastTest {
     }
 
     private fun checkControls(scheme: ColorScheme, extra: ScatterColors) {
-        for ((groundName, ground) in listOf("surface" to scheme.surface, "surfaceContainer" to scheme.surfaceContainer)) {
+        // surfaceContainerLow ist der Grund des Seitenmenüs (Menü-Symbole in brand).
+        val grounds = listOf(
+            "surface" to scheme.surface,
+            "surfaceContainerLow" to scheme.surfaceContainerLow,
+            "surfaceContainer" to scheme.surfaceContainer,
+        )
+        for ((groundName, ground) in grounds) {
             assertAtLeast("outline (Feldrand) auf $groundName", scheme.outline, ground, 3.0)
-            assertAtLeast("brand (Schalter, Knopf) auf $groundName", extra.brand, ground, 3.0)
+            assertAtLeast("brand (Schalter, Knopf, Menü-Symbol) auf $groundName", extra.brand, ground, 3.0)
         }
         assertAtLeast("brand (Senden) auf panel", extra.brand, extra.panel, 3.0)
         assertAtLeast("panelLine auf panel", extra.panelLine, extra.panel, 3.0)
