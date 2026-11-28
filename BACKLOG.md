@@ -63,6 +63,8 @@ Seit V1:
   entfernt. Barrierefreiheit: Kontraste per Test, 48-dp-Tippflächen, TalkBack-Beschreibung an
   aufklappbaren Zeilen, Haken an gewählten Chips. Predictive Back, Splash in der App-Farbe.
   Offen: Screenshots (README, F-Droid) im neuen Design, macht der Nutzer.
+- **v1.1.1** (2026-11-28): Menü-Symbole in der gedämpften Textfarbe (dunkel Mint, hell
+  `#3D4A66`) statt Blau, wie die Nummern vor den Sendern in 1radioe.
 
 ## Offen nach V1
 

@@ -100,8 +100,9 @@ fun AppDrawerContent(state: MainUiState, onClose: () -> Unit, onOpen: (String) -
 
 @Composable
 private fun DrawerItem(label: String, icon: ImageVector, onClick: () -> Unit) {
-    // Symbole blau (Bedienung), Beschriftung in voller Textfarbe. Materials Standard wäre beides
-    // gedämpft, im Dunkeln also Mint, das in Scatter „gesendet" bedeutet.
+    // Symbol gedämpft, Beschriftung in voller Textfarbe, wie die Nummern vor den Sendern in
+    // 1radioe: Das Symbol begleitet, die Beschriftung trägt. Materials Standard wäre auch die
+    // Beschriftung gedämpft.
     NavigationDrawerItem(
         label = { Text(label) },
         icon = { Icon(icon, contentDescription = null) },
@@ -109,7 +110,7 @@ private fun DrawerItem(label: String, icon: ImageVector, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = NavigationDrawerItemDefaults.colors(
-            unselectedIconColor = MaterialTheme.colorScheme.primary,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
             unselectedTextColor = MaterialTheme.colorScheme.onSurface,
         ),
     )

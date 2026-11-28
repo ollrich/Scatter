@@ -79,6 +79,7 @@ Regeln:
 - **Kopfzeile:** runder Knopf links, dann Titel. Rechts nur Aktionen; ein Logo, das man nicht antippen kann, gehört nicht in diese Zone.
 - **Wortmarke mit Logo:** das Logo hinter dem Namen, so beginnt der Name auf derselben Fluchtlinie wie die Titel der Unterseiten. In Scatter sitzt der große Quellpunkt auf der Grundlinie, wie ein Satzpunkt. Zentriert (z. B. „Über") steht das Logo über dem Namen.
 - **Chips:** gewählt mit Haken, nicht nur mit Farbe.
+- **Symbole vor Menü- und Listeneinträgen** in „Text gedämpft", die Beschriftung in voller Textfarbe, wie die Nummern vor den Sendern in 1radioe: Das Symbol begleitet, die Beschriftung trägt. Blau bleibt Links und Bedienflächen vorbehalten.
 
 ## Barrierefreiheit, Mindeststandard
 
