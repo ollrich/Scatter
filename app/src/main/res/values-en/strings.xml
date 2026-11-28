@@ -127,7 +127,7 @@
     <string name="tonality_standard">Neutral</string>
     <string name="tonality_standard_desc">Reporting, no judgement. One sentence, no emojis.</string>
     <string name="tonality_locker">Casual</string>
-    <string name="tonality_locker_desc">Friendly and inviting, with a few emojis.</string>
+    <string name="tonality_locker_desc">Friendly and inviting. Emojis only where they make sense.</string>
     <string name="tonality_hape">Hans-Peter</string>
     <string name="tonality_hape_desc">Warm, self-deprecating, with a punchline. One emoji at most.</string>
     <string name="tonality_hazel">Hazel</string>

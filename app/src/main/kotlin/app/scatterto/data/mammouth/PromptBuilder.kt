@@ -46,7 +46,8 @@ object PromptBuilder {
         val targetsDesc = targets.joinToString(" und ") { "${it.label} (${it.languageName})" }
 
         return buildString {
-            appendLine("Du formulierst kurze Hinweis-Posts zu einem Artikel — $targetsDesc.")
+            // Der Prompt selbst setzt keine Gedankenstriche: Die KI ahmt den Stil der Anweisung nach.
+            appendLine("Du formulierst kurze Hinweis-Posts zu einem Artikel für $targetsDesc.")
             appendLine("Antworte AUSSCHLIESSLICH mit diesem JSON, ohne weiteren Text:")
             appendLine("{${schemaParts.joinToString(",")}}")
             appendLine()
@@ -56,15 +57,15 @@ object PromptBuilder {
             appendLine("Aufbau von \"text\":")
             appendLine("- Gib den INHALT des Artikels wieder.")
             appendLine("- KEIN einleitender Vorspann wie \"Bei #Medium wurde über #Thema geschrieben\" und")
-            appendLine("  keine Quellenformel — beginne direkt mit dem Inhalt.")
+            appendLine("  keine Quellenformel. Beginne direkt mit dem Inhalt.")
             appendLine("- KEINE Hashtags und KEINE URL im Satz.")
             appendLine()
             appendLine("Tonfall (gilt für alle Netzwerke):")
             appendLine(tonality.promptBlock)
             appendLine()
-            appendLine("Hashtags — ALLE in \"extra_hashtags\" (werden hinten angehängt, NICHT in den Satz):")
+            appendLine("Hashtags (ALLE in \"extra_hashtags\", werden hinten angehängt, NICHT in den Satz):")
             appendLine("- Reihenfolge: (1) Medium als Hashtag (Eigenname/Kürzel, z. B. #NDR, #mobiFlip),")
-            appendLine("  (2) Thema in EINEM Wort (klein, z. B. #streaming), (3) 0–2 weitere treffende Hashtags.")
+            appendLine("  (2) Thema in EINEM Wort (klein, z. B. #streaming), (3) 0 bis 2 weitere treffende Hashtags.")
             appendLine("- Themen klein, Eigennamen/Kürzel wie üblich. Hashtags in der jeweiligen Netzwerk-Sprache")
             appendLine("  (Eigennamen bleiben meist gleich, Themen-Hashtags werden übersetzt).")
             if (targets.any { it.wantsCard }) {
@@ -77,7 +78,7 @@ object PromptBuilder {
                 appendLine("- \"card_title\": knapper Titel des Artikels, höchstens rund 60 Zeichen,")
                 appendLine("  ohne Hashtags, ohne Medien-Namen am Ende (kein \"… | NDR\").")
                 appendLine("- \"card_description\": höchstens rund 100 Zeichen. Die Karte ist SCHMAL und wird")
-                appendLine("  nach ~2 Zeilen abgeschnitten — das Wichtigste muss VORNE stehen.")
+                appendLine("  nach ~2 Zeilen abgeschnitten. Das Wichtigste muss VORNE stehen.")
                 appendLine("- KEINE Meta-Einleitung. Schreibe NICHT \"Der Artikel beschreibt …\",")
                 appendLine("  \"The article describes …\", \"Der Beitrag handelt von …\" oder Ähnliches.")
                 appendLine("  Beginne direkt mit der Sache selbst.")

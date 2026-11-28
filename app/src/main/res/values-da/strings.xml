@@ -127,7 +127,7 @@
     <string name="tonality_standard">Saglig</string>
     <string name="tonality_standard_desc">Refererende, uden vurdering. Én sætning, ingen emojis.</string>
     <string name="tonality_locker">Afslappet</string>
-    <string name="tonality_locker_desc">Venlig og indbydende, med et par emojis.</string>
+    <string name="tonality_locker_desc">Venlig og indbydende. Emojis kun, hvor de giver mening.</string>
     <string name="tonality_hape">Hans-Peter</string>
     <string name="tonality_hape_desc">Varm, selvironisk, med en pointe. Højst én emoji.</string>
     <string name="tonality_hazel">Hazel</string>

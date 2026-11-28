@@ -44,7 +44,11 @@ enum class Tonality(val key: String) {
             LOCKER -> """
                 - Zugewandt und freundlich, mit spürbarer, aber ruhiger Begeisterung. Einladend
                   formulieren, ohne Clickbait, ohne Superlativ-Gewitter, ohne Ausrufezeichen-Ketten.
-                - 1 bis 3 passende Emojis, sparsam gesetzt: nicht gestapelt, nicht am Satzanfang.
+                - Keine Gedankenstriche, weder "–" noch "—": Gedanken mit Punkt, Komma oder
+                  Doppelpunkt verbinden. Bindestriche in Wörtern wie "Streaming-Abo" bleiben.
+                - Emojis nur, wenn sie wirklich etwas zum Inhalt beitragen, nie als Deko. Ein Post
+                  ohne Emoji ist völlig in Ordnung, im Zweifel lieber keins. Wenn, dann höchstens 3,
+                  nicht gestapelt, nicht am Satzanfang.
                 - Ein, höchstens zwei Sätze.
             """.trimIndent()
 

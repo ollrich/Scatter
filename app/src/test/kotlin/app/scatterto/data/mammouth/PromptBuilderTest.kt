@@ -69,6 +69,21 @@ class PromptBuilderTest {
         assertTrue(PromptBuilder.system(listOf(mastodon())).contains(Tonality.STANDARD.promptBlock))
     }
 
+    /** Der Prompt setzt selbst keine Gedankenstriche, sonst ahmt die KI sie nach (Nutzer-Wunsch). */
+    @Test fun sharedPromptWritesNoDashes() {
+        val prompt = PromptBuilder.system(listOf(mastodon(), bluesky()), Tonality.STANDARD)
+        assertFalse(prompt.contains('—'))
+        assertFalse(prompt.contains('–'))
+    }
+
+    /** Locker: Emojis sind kein Muss mehr, Gedankenstriche ausdrücklich verboten. */
+    @Test fun lockerAllowsNoEmojiAndForbidsDashes() {
+        val locker = Tonality.LOCKER.promptBlock
+        assertTrue(locker.contains("Keine Gedankenstriche"))
+        assertTrue(locker.contains("ohne Emoji ist völlig in Ordnung"))
+        assertFalse(locker.contains("1 bis 3"))
+    }
+
     /** Die Karte beschreibt den Artikel, nicht den Poster: sie bleibt auch bei Marcel sachlich. */
     @Test fun cardStaysNeutralRegardlessOfTonality() {
         val marcel = PromptBuilder.system(listOf(mastodon(), bluesky()), Tonality.MARCEL)

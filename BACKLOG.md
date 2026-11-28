@@ -67,6 +67,8 @@ Seit V1:
   `#3D4A66`) statt Blau, wie die Nummern vor den Sendern in 1radioe.
 - **v1.1.2** (2026-11-28): Menü-Symbole in Markenblau `#1A80B6`, in beiden Themes (statt Mint
   bzw. `#3D4A66` aus 1.1.1).
+- **v1.1.3** (2026-11-28): Tonalität Locker ohne Gedankenstriche, Emojis nur, wo sie Sinn ergeben
+  (kein Emoji ist in Ordnung). Der gemeinsame Prompt setzt selbst keine Gedankenstriche mehr.
 
 ## Offen nach V1
 
@@ -79,6 +81,13 @@ Seit V1:
   vorbereiten, dann Merge-Request ins `fdroiddata`-Repo (macht der Nutzer über seinen GitLab-Account).
   Risiko: sehr neuer Stack (AGP 9.3 / compileSdk 37) könnte F-Droids Build-Server überholen; RB mit
   R8 ist machbar, aber fummelig.
+- **Guthaben-Anzeige für Claude** (Nutzer 2026-11-28, später; ggf. auch OpenAI/Gemini). Stand der
+  Recherche: Keiner der drei Anbieter hat einen Endpunkt für das Restguthaben. Anthropic liefert
+  Kosten über die Usage and Cost Analytics API, aber nur mit Admin-Zugang (zu viele Rechte fürs
+  Handy) und 4 bis 24 Stunden verzögert; OpenAI ebenso nur Kosten per Admin-Key; Google nur in
+  AI Studio. Plan: Schätzung in der App aus den Token-Zahlen jeder Antwort mal Modellpreis, den
+  Startwert trägt der Nutzer aus der Console ein, Anzeige als Balken wie bei Mammouth; dazu ein
+  Link zur Billing-Seite. Zählt nur Scatters eigenen Verbrauch; Preise pflegt die App selbst.
 
 ## Nach V1
 

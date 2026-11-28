@@ -127,7 +127,7 @@
     <string name="tonality_standard">Sachlich</string>
     <string name="tonality_standard_desc">Referierend, ohne Wertung. Ein Satz, keine Emojis.</string>
     <string name="tonality_locker">Locker</string>
-    <string name="tonality_locker_desc">Freundlich und einladend, mit ein paar Emojis.</string>
+    <string name="tonality_locker_desc">Freundlich und einladend. Emojis nur, wo sie Sinn ergeben.</string>
     <string name="tonality_hape">Hans-Peter</string>
     <string name="tonality_hape_desc">Warmherzig, selbstironisch, mit Pointe. Höchstens ein Emoji.</string>
     <string name="tonality_hazel">Hazel</string>
