@@ -1,5 +1,6 @@
 package app.scatterto.data
 
+import android.app.UiModeManager
 import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,26 +16,40 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
  */
 class ThemePreferences(context: Context) {
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences("scatterto_display", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("scatterto_display", Context.MODE_PRIVATE)
+    private val uiModeManager: UiModeManager? = appContext.getSystemService(UiModeManager::class.java)
 
     private val _mode = MutableStateFlow(load())
     val mode: StateFlow<ThemeMode> = _mode.asStateFlow()
 
-    // Material-You-Dynamic-Color; aus = festes App-Blau (§2). Standard AUS (Nutzer-Entscheidung
-    // 2026-07-17): frisch installiert soll Scatter in den Markenfarben erscheinen, nicht in einer
-    // vom Wallpaper abgeleiteten Palette. Wer Material You will, schaltet es unter „Anzeige" an.
-    private val _dynamicColor = MutableStateFlow(prefs.getBoolean(KEY_DYNAMIC, false))
-    val dynamicColor: StateFlow<Boolean> = _dynamicColor.asStateFlow()
+    init {
+        // Den Schalter „dynamische Farben" gibt es seit 1.1.0 nicht mehr (Designsprache wie 1radioe).
+        if (prefs.contains(KEY_DYNAMIC)) prefs.edit { remove(KEY_DYNAMIC) }
+        // Bei jedem Start abgleichen: Ist der Wert unverändert, tut das System nichts. Nach
+        // „Daten löschen" räumt es eine übrig gebliebene Hell/Dunkel-Vorgabe ab.
+        applyToSystem(_mode.value)
+    }
 
     fun setMode(mode: ThemeMode) {
         _mode.value = mode
         prefs.edit { putString(KEY, mode.name) }
+        applyToSystem(mode)
     }
 
-    fun setDynamicColor(enabled: Boolean) {
-        _dynamicColor.value = enabled
-        prefs.edit { putBoolean(KEY_DYNAMIC, enabled) }
+    /**
+     * Die Wahl auch dem System melden (ab Android 12): Dann startet die App gleich im gewählten
+     * Theme, mit passendem Splash, Fensterhintergrund und Systemleisten. Ohne das blitzt bei fest
+     * gewähltem Dunkel auf einem hellen Gerät beim Start erst der helle Grund auf.
+     */
+    private fun applyToSystem(mode: ThemeMode) {
+        uiModeManager?.setApplicationNightMode(
+            when (mode) {
+                ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+                ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+                ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+            },
+        )
     }
 
     private fun load(): ThemeMode =

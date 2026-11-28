@@ -1,12 +1,15 @@
 package app.scatterto.ui.main
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,25 +20,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -53,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,7 +64,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.scatterto.R
-import app.scatterto.ui.components.ScatterLogo
 import app.scatterto.core.blueskyLength
 import app.scatterto.core.composePost
 import app.scatterto.core.mastodonLength
@@ -70,8 +71,14 @@ import app.scatterto.ui.AppDrawerContent
 import app.scatterto.ui.AppViewModelProvider
 import app.scatterto.ui.PostStatus
 import app.scatterto.ui.Routes
+import app.scatterto.ui.components.BrandSwitch
+import app.scatterto.ui.components.PrimaryButton
+import app.scatterto.ui.components.RoundIconButton
+import app.scatterto.ui.components.ScatterCard
+import app.scatterto.ui.components.ScatterWordmark
 import app.scatterto.ui.theme.BlueskyBlue
 import app.scatterto.ui.theme.MastodonViolet
+import app.scatterto.ui.theme.ScatterTheme
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -142,16 +149,13 @@ fun MainScreen(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ScatterLogo(Modifier.size(28.dp))
-                            Text(stringResource(R.string.app_name))
-                        }
-                    },
+                    title = { ScatterWordmark() },
                     navigationIcon = {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.menu_open))
-                        }
+                        RoundIconButton(
+                            icon = Icons.Filled.Menu,
+                            contentDescription = stringResource(R.string.menu_open),
+                            onClick = { scope.launch { drawerState.open() } },
+                        )
                     },
                 )
             },
@@ -215,7 +219,7 @@ fun MainScreen(
                 // im Feld steht (sonst gäbe es keinen Weg zum nächsten Artikel; „Neu generieren"
                 // würde mit den alten Metadaten arbeiten).
                 if (!state.isDone || state.urlChanged) {
-                    Button(
+                    PrimaryButton(
                         onClick = viewModel::onGenerateClick,
                         enabled = state.canGenerate && !state.isGenerating,
                         modifier = Modifier.fillMaxWidth(),
@@ -354,21 +358,28 @@ private fun BlueskyCardPreview(
         )
     }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    ScatterCard(Modifier.animateContentSize()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = !expanded },
+                    .heightIn(min = 48.dp)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = stringResource(
+                            if (expanded) R.string.card_preview_collapse else R.string.card_preview_expand,
+                        ),
+                    ) { expanded = !expanded },
             ) {
                 if (!imageUrl.isNullOrBlank()) {
                     AsyncImage(
                         model = imageUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(4.dp)),
+                        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)),
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -389,11 +400,10 @@ private fun BlueskyCardPreview(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                // Die Aktion trägt die Zeile (onClickLabel); das Symbol zeigt nur den Zustand.
                 Icon(
                     if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = stringResource(
-                        if (expanded) R.string.card_preview_collapse else R.string.card_preview_expand,
-                    ),
+                    contentDescription = null,
                 )
             }
 
@@ -401,16 +411,16 @@ private fun BlueskyCardPreview(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(stringResource(R.string.card_include_label))
-                    IconButton(onClick = { showCardHelp = true }) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.HelpOutline,
-                            contentDescription = stringResource(R.string.card_include_help),
-                        )
-                    }
+                    RoundIconButton(
+                        icon = Icons.Filled.QuestionMark,
+                        contentDescription = stringResource(R.string.card_include_help),
+                        onClick = { showCardHelp = true },
+                    )
                     Spacer(Modifier.weight(1f))
-                    Switch(checked = enabled, onCheckedChange = onEnabled)
+                    BrandSwitch(checked = enabled, onCheckedChange = onEnabled)
                 }
                 if (enabled) {
                     OutlinedTextField(
@@ -446,7 +456,7 @@ private fun BlueskyCardPreview(
 /** Erste-Schritte-Checkliste auf der leeren Hauptseite, solange kein Konto verbunden ist. */
 @Composable
 private fun OnboardingCard(onOpen: (String) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    ScatterCard {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -476,7 +486,9 @@ private fun OnboardingStep(title: String, subtitle: String, onClick: () -> Unit)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.extraSmall)
+            .clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -496,7 +508,14 @@ private fun OnboardingStep(title: String, subtitle: String, onClick: () -> Unit)
     }
 }
 
-/** Fixe Aktionsleiste nach der Generierung: Senden dominant; nach Komplett-Erfolg „Neuer Artikel". */
+/**
+ * Fixe Aktionsleiste nach der Generierung: Senden dominant; nach Komplett-Erfolg „Neuer Artikel".
+ *
+ * Das Navy-Panel ist das Signatur-Element der Designsprache (wie die Player-Leiste in 1radioe): Es
+ * bleibt auch im Hellen dunkel und schwebt mit 24 dp Rundung über dem Grund. Weil es immer dunkel
+ * ist, brauchen die Knöpfe eigene Farben, auch im deaktivierten Zustand; Materials Standard
+ * (Textfarbe des Themes, gedämpft) wäre im Hellen Navy auf Navy, also unsichtbar.
+ */
 @Composable
 private fun MainBottomBar(
     allSent: Boolean,
@@ -508,29 +527,52 @@ private fun MainBottomBar(
     onSend: () -> Unit,
     onNewArticle: () -> Unit,
 ) {
-    Surface(tonalElevation = 3.dp) {
+    val colors = ScatterTheme.colors
+    val filled = ButtonDefaults.buttonColors(
+        containerColor = colors.brand,
+        contentColor = colors.onBrand,
+        disabledContainerColor = colors.onPanel.copy(alpha = 0.12f),
+        disabledContentColor = colors.onPanel.copy(alpha = 0.38f),
+    )
+    Surface(
+        color = colors.panel,
+        contentColor = colors.onPanel,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier
+            .navigationBarsPadding()
+            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (allSent) {
-                Button(onClick = onNewArticle, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.new_article))
+                Button(onClick = onNewArticle, colors = filled, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.new_article), maxLines = 1)
                 }
             } else {
                 if (showRegenerate) {
-                    FilledTonalButton(
+                    val regenerateActive = !isGenerating && regenerateEnabled
+                    OutlinedButton(
                         onClick = onRegenerate,
-                        enabled = !isGenerating && regenerateEnabled,
+                        enabled = regenerateActive,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = colors.onPanel,
+                            disabledContentColor = colors.onPanel.copy(alpha = 0.38f),
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            if (regenerateActive) colors.panelLine else colors.panelLine.copy(alpha = 0.5f),
+                        ),
                         modifier = Modifier.weight(1f),
                     ) { Text(stringResource(R.string.regenerate), maxLines = 1) }
                 }
                 Button(
                     onClick = onSend,
                     enabled = canSend,
+                    colors = filled,
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.send), maxLines = 1) }
             }

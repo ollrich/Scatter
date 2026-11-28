@@ -1,7 +1,7 @@
 package app.scatterto.ui.main
 
 import android.content.ClipData
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -19,7 +21,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -46,13 +48,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.scatterto.R
 import kotlinx.coroutines.launch
 import app.scatterto.ui.PostStatus
+import app.scatterto.ui.components.LinkText
 import app.scatterto.ui.components.NetworkHeader
+import app.scatterto.ui.components.RoundIconButton
+import app.scatterto.ui.components.ScatterCard
+import app.scatterto.ui.theme.ScatterTheme
+import app.scatterto.ui.theme.tabular
 
 /** Volle Post-Sektion eines Netzwerks: Farbkante, Header mit Kopier-Icon, Text, URL, Pills, Zähler. */
 @Composable
@@ -79,13 +85,15 @@ internal fun NetworkPostSection(
             Box(Modifier.weight(1f)) {
                 NetworkHeader(name, color, avatarUrl)
             }
-            IconButton(onClick = {
-                scope.launch {
-                    clipboard.setClipEntry(ClipData.newPlainText("post", composedPost).toClipEntry())
-                }
-            }) {
-                Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.copy_post))
-            }
+            RoundIconButton(
+                icon = Icons.Filled.ContentCopy,
+                contentDescription = stringResource(R.string.copy_post),
+                onClick = {
+                    scope.launch {
+                        clipboard.setClipEntry(ClipData.newPlainText("post", composedPost).toClipEntry())
+                    }
+                },
+            )
         }
 
         OutlinedTextField(
@@ -101,6 +109,7 @@ internal fun NetworkPostSection(
         val over = count > limit
         Text(
             text = "$count / $limit",
+            style = MaterialTheme.typography.labelMedium.tabular(),
             color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.End,
@@ -117,16 +126,37 @@ internal fun SuccessCard(name: String, color: Color, avatarUrl: String?, postUrl
     AccentCard(color) {
         NetworkHeader(name, color, avatarUrl)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.posted))
+            SentLabel()
             postUrl?.let { url ->
-                Text(
-                    text = stringResource(R.string.open_post),
-                    color = MaterialTheme.colorScheme.primary,
-                    textDecoration = TextDecoration.Underline,
-                    modifier = Modifier.clickable { uriHandler.openUri(url) },
-                )
+                LinkText(stringResource(R.string.open_post), onClick = { uriHandler.openUri(url) })
             }
         }
+    }
+}
+
+/**
+ * „Gepostet": Mint heißt in Scatter „gesendet" (in 1radioe steht es für „Live"). Der Punkt trägt
+ * das Mint als Fläche; der Text steht in tertiary, im Hellen also in Mint dunkel, weil Mint selbst
+ * auf hellem Grund nicht lesbar wäre.
+ */
+@Composable
+private fun SentLabel() {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Unterkante des Punkts auf der Grundlinie: Er steht dann mittig in der Kleinbuchstaben-Höhe.
+        // Mittig zur Zeilenbox säße er sichtbar zu hoch (die Schrift hat eine hohe Oberlänge).
+        Box(
+            Modifier
+                .size(8.dp)
+                .alignBy { it.measuredHeight }
+                .clip(CircleShape)
+                .background(ScatterTheme.colors.mint),
+        )
+        Text(
+            stringResource(R.string.posted),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.alignByBaseline(),
+        )
     }
 }
 
@@ -136,7 +166,7 @@ internal fun SuccessCard(name: String, color: Color, avatarUrl: String?, postUrl
  */
 @Composable
 private fun AccentCard(color: Color, content: @Composable () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    ScatterCard {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -176,9 +206,11 @@ private fun UrlRow(url: String, onUrl: (String) -> Unit) {
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { editing = true }) {
-                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit_url))
-            }
+            RoundIconButton(
+                icon = Icons.Filled.Edit,
+                contentDescription = stringResource(R.string.edit_url),
+                onClick = { editing = true },
+            )
         }
     }
 }
@@ -234,7 +266,7 @@ private fun StatusRow(status: PostStatus, onRetry: () -> Unit) {
     when (status) {
         PostStatus.Idle -> {}
         PostStatus.Pending -> Text(stringResource(R.string.sending))
-        is PostStatus.Success -> Text(stringResource(R.string.posted)) // i. d. R. ersetzt SuccessCard die Sektion
+        is PostStatus.Success -> SentLabel() // i. d. R. ersetzt SuccessCard die Sektion
         is PostStatus.Failed -> {
             Text(status.reason, color = MaterialTheme.colorScheme.error)
             OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }

@@ -1,6 +1,5 @@
 package app.scatterto.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,17 +7,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,9 +29,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -42,6 +38,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -50,7 +48,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.scatterto.R
@@ -60,6 +57,14 @@ import app.scatterto.data.model.AiService
 import app.scatterto.data.model.Tonality
 import app.scatterto.data.util.DateDisplay
 import app.scatterto.ui.AppViewModelProvider
+import app.scatterto.ui.components.BackButton
+import app.scatterto.ui.components.BrandRadioButton
+import app.scatterto.ui.components.BrandSwitch
+import app.scatterto.ui.components.LinkText
+import app.scatterto.ui.components.PrimaryButton
+import app.scatterto.ui.components.RoundIconButton
+import app.scatterto.ui.theme.ScatterTheme
+import app.scatterto.ui.theme.tabular
 import java.text.NumberFormat
 import java.util.Currency
 
@@ -118,11 +123,7 @@ fun AiScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.menu_ai)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
             )
         },
     ) { padding ->
@@ -141,7 +142,7 @@ fun AiScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.ai_use), style = MaterialTheme.typography.titleMedium)
-                Switch(checked = state.aiEnabled, onCheckedChange = viewModel::onAiEnabledChange)
+                BrandSwitch(checked = state.aiEnabled, onCheckedChange = viewModel::onAiEnabledChange)
             }
 
             if (!state.aiEnabled) {
@@ -152,7 +153,10 @@ fun AiScreen(
                 )
             } else {
                 // KI-Dienst-Dropdown + adaptives „?"
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     ChoiceDropdown(
                         label = stringResource(R.string.ai_service),
                         selectedText = active.displayName,
@@ -160,9 +164,11 @@ fun AiScreen(
                         onSelect = viewModel::onServiceSelect,
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = { showInfo = true }) {
-                        Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = stringResource(R.string.ai_info))
-                    }
+                    RoundIconButton(
+                        icon = Icons.Filled.QuestionMark,
+                        contentDescription = stringResource(R.string.ai_info),
+                        onClick = { showInfo = true },
+                    )
                 }
 
                 OutlinedTextField(
@@ -198,14 +204,21 @@ fun AiScreen(
                 // Nur Mammouth liefert einen Guthabenstand; bei den anderen bleibt die Zeile weg.
                 state.aiBudget?.let { BudgetRow(it) }
 
-                Button(onClick = viewModel::saveAi, modifier = Modifier.fillMaxWidth()) {
+                PrimaryButton(onClick = viewModel::saveAi, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.save))
                 }
 
                 when (val v = state.aiValidation) {
-                    is ValidationState.Validating -> Text(stringResource(R.string.validate_checking))
-                    is ValidationState.Valid -> Text(stringResource(R.string.validate_valid))
-                    is ValidationState.Invalid -> Text(v.message)
+                    is ValidationState.Validating -> Text(
+                        stringResource(R.string.validate_checking),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    // Bestätigung in tertiary (Mint dunkel bzw. Mint), wie „Gepostet".
+                    is ValidationState.Valid -> Text(
+                        stringResource(R.string.validate_valid),
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                    is ValidationState.Invalid -> Text(v.message, color = MaterialTheme.colorScheme.error)
                     ValidationState.None -> {}
                 }
 
@@ -228,11 +241,10 @@ fun AiScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.ai_info_text, consoleFor(active)))
-                    Text(
-                        text = stringResource(R.string.ai_setup_guide),
-                        color = MaterialTheme.colorScheme.primary,
-                        textDecoration = TextDecoration.Underline,
-                        modifier = Modifier.clickable { uriHandler.openUri(GUIDE_URL) },
+                    LinkText(
+                        stringResource(R.string.ai_setup_guide),
+                        onClick = { uriHandler.openUri(GUIDE_URL) },
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             },
@@ -258,21 +270,26 @@ private fun BudgetRow(budget: AiBudget) {
     val money = remember(locale) {
         NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance("USD") }
     }
-    val color = if (budget.isLow) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val low = budget.isLow
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.ai_budget_label), style = MaterialTheme.typography.labelMedium)
             Text(
                 stringResource(R.string.ai_budget_value, money.format(budget.spent), money.format(budget.max)),
-                style = MaterialTheme.typography.labelMedium,
-                color = color,
+                style = MaterialTheme.typography.labelMedium.tabular(),
+                color = if (low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             )
         }
+        // Schlichter Balken wie im Entwurf: 6 dp, ohne Lücke und End-Punkt der Material-Variante.
         LinearProgressIndicator(
             progress = { budget.fraction },
-            color = color,
-            modifier = Modifier.fillMaxWidth(),
+            color = if (low) MaterialTheme.colorScheme.error else ScatterTheme.colors.brand,
+            trackColor = MaterialTheme.colorScheme.secondaryContainer,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp),
         )
         DateDisplay.date(budget.resetAt)?.let {
             Text(
@@ -302,36 +319,38 @@ private fun TonalitySection(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onHelp) {
-                Icon(
-                    Icons.AutoMirrored.Outlined.HelpOutline,
-                    contentDescription = stringResource(R.string.tonality_help),
-                )
-            }
+            RoundIconButton(
+                icon = Icons.Filled.QuestionMark,
+                contentDescription = stringResource(R.string.tonality_help),
+                onClick = onHelp,
+            )
         }
-        Tonality.entries.forEach { tonality ->
-            val isSelected = tonality.key == selected
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // Auswahl auf der ganzen Zeile, nicht nur auf dem Radio-Punkt. selectable() mit
-                    // Role.RadioButton macht daraus für TalkBack eine echte Radio-Gruppe.
-                    .selectable(
-                        selected = isSelected,
-                        role = Role.RadioButton,
-                        onClick = { onSelect(tonality.key) },
-                    )
-                    .padding(vertical = 4.dp),
-            ) {
-                RadioButton(selected = isSelected, onClick = null)
-                Column(modifier = Modifier.padding(start = 8.dp)) {
-                    Text(stringResource(tonality.labelRes), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(tonality.descRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        Column(Modifier.selectableGroup()) {
+            Tonality.entries.forEach { tonality ->
+                val isSelected = tonality.key == selected
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // Auswahl auf der ganzen Zeile, nicht nur auf dem Radio-Punkt. selectable() mit
+                        // Role.RadioButton macht daraus für TalkBack eine echte Radio-Gruppe.
+                        .heightIn(min = 48.dp)
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(tonality.key) },
+                        )
+                        .padding(vertical = 4.dp),
+                ) {
+                    BrandRadioButton(isSelected)
+                    Column(modifier = Modifier.padding(start = 8.dp)) {
+                        Text(stringResource(tonality.labelRes), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(tonality.descRes),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
@@ -428,7 +447,7 @@ private fun ModelField(state: SettingsUiState, viewModel: SettingsViewModel) {
                 },
                 trailingIcon = {
                     if (state.modelsLoading) {
-                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(Modifier.size(20.dp), color = ScatterTheme.colors.brand, strokeWidth = 2.dp)
                     } else {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuOpen)
                     }
@@ -446,9 +465,13 @@ private fun ModelField(state: SettingsUiState, viewModel: SettingsViewModel) {
                 }
             }
         }
-        IconButton(onClick = viewModel::refreshModels, enabled = hasToken && !state.modelsLoading) {
-            Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.models_reload))
-        }
+        RoundIconButton(
+            icon = Icons.Filled.Refresh,
+            contentDescription = stringResource(R.string.models_reload),
+            onClick = viewModel::refreshModels,
+            enabled = hasToken && !state.modelsLoading,
+            modifier = Modifier.padding(start = 4.dp),
+        )
     }
 
     val hint = when {

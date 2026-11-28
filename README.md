@@ -31,7 +31,7 @@ Es ist ein **persönlicher Ein-Nutzer-Client**: Token-basierte Anmeldung (kein O
 - **Editierbar:** Text, ergänzende Hashtags (als Chips) und URL pro Netzwerk, mit Zeichen-/Graphem-Zähler (Mastodon-Regeln vs. Bluesky-Grapheme).
 - **Bluesky-Link-Karte editierbar:** Titel, Beschreibung und Vorschaubild vor dem Senden anpassen, oder die Karte ganz weglassen; klickbare Links und Hashtags (Facets über UTF-8-Byte-Offsets).
 - **Robustes Senden:** je Netzwerk unabhängig, mit Retry; Mastodon-Idempotenz gegen Doppelposts; transparenter Bluesky-Session-Refresh.
-- **Anzeige:** Hell/Dunkel/System, festes Marken-Blau oder Material You (dynamische Farben), App-Sprache Deutsch, Englisch oder Dänisch.
+- **Anzeige:** Hell, Dunkel oder wie das System, App-Sprache Deutsch, Englisch oder Dänisch. Gestaltet in derselben Designsprache wie 1radioe: Schrift Mona Sans, Navy und Markenblau ([design/DESIGN.md](design/DESIGN.md)).
 - **Protokoll** der letzten Aktionen zur Fehlersuche — ohne Zugangsdaten.
 - **Datensparsam:** Tracking-Parameter werden aus geteilten URLs entfernt.
 
@@ -92,7 +92,7 @@ Grobe Aussicht, ohne festen Termin:
 
 ### Technik
 
-Kotlin · Jetpack Compose · Material 3 · Retrofit/OkHttp/kotlinx.serialization · jsoup · Coil. `minSdk` 34 (Android 14), `targetSdk` 35, `compileSdk` 37. Kein DI-Framework (manuelle Injection). R8-Shrinking im Release.
+Kotlin · Jetpack Compose · Material 3 · Retrofit/OkHttp/kotlinx.serialization · jsoup · Coil. `minSdk` 34 (Android 14), `targetSdk` 35, `compileSdk` 37. Kein DI-Framework (manuelle Injection). R8-Shrinking im Release. Schrift: [Mona Sans](https://github.com/github/mona-sans) von GitHub (SIL Open Font License 1.1).
 
 ### Build
 
@@ -116,7 +116,7 @@ It is a **personal single-user client**: token-based sign-in (no OAuth), no tele
 - **Editable:** text, extra hashtags (as chips) and URL per network, with character/grapheme counters (Mastodon rules vs. Bluesky graphemes).
 - **Editable Bluesky link card:** adjust title, description and thumbnail before sending, or leave the card out entirely; clickable links and hashtags (facets via UTF-8 byte offsets).
 - **Resilient sending:** independent per network, with retry; Mastodon idempotency against double posts; transparent Bluesky session refresh.
-- **Display:** light/dark/system, fixed brand blue or Material You (dynamic colors), app language German, English or Danish.
+- **Display:** light, dark or follow the system, app language German, English or Danish. Designed in the same visual language as 1radioe: Mona Sans typeface, navy and brand blue ([design/DESIGN.md](design/DESIGN.md)).
 - **Activity log** for troubleshooting — without credentials.
 - **Data-frugal:** tracking parameters are stripped from shared URLs.
 
@@ -158,7 +158,7 @@ Rough outlook, no fixed timeline:
 
 ### Tech
 
-Kotlin · Jetpack Compose · Material 3 · Retrofit/OkHttp/kotlinx.serialization · jsoup · Coil. `minSdk` 34 (Android 14), `targetSdk` 35, `compileSdk` 37. No DI framework (manual injection). R8 shrinking in release.
+Kotlin · Jetpack Compose · Material 3 · Retrofit/OkHttp/kotlinx.serialization · jsoup · Coil. `minSdk` 34 (Android 14), `targetSdk` 35, `compileSdk` 37. No DI framework (manual injection). R8 shrinking in release. Typeface: [Mona Sans](https://github.com/github/mona-sans) by GitHub (SIL Open Font License 1.1).
 
 ### Build
 

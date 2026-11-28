@@ -52,6 +52,18 @@ Auf dem Gerät validiert (alle vier KI-Dienste, beide Netzwerke, R8-Build). READ
 auf Stand, Screenshots (hell + dunkel) eingebunden, fünf Tonalitäten, Mammouth-Guthaben. Die
 ursprüngliche Reihenfolge (erst Google, dann V1) wurde umgedreht: V1 ist raus, Google läuft parallel.
 
+Seit V1:
+
+- **v1.0.1 bis v1.0.4** (2026-11-26): neues App-Icon (Navy `#0B1328`, Bahnen in den
+  Netzwerkfarben), Logo in App und README ohne Hintergrund.
+- **v1.1.0** (2026-11-28): Designsprache wie 1radioe, festgehalten in
+  [design/DESIGN.md](design/DESIGN.md) als Vorlage für weitere Apps. Schrift Mona Sans, feste
+  Palette mit Navy-Dunkelmodus, Markenblau `#1A80B6` für Bedienung und Links, Mint für
+  „gesendet", Navy-Aktionsleiste, runde Umriss-Knöpfe, Radius-Skala. Dynamische Farben
+  entfernt. Barrierefreiheit: Kontraste per Test, 48-dp-Tippflächen, TalkBack-Beschreibung an
+  aufklappbaren Zeilen, Haken an gewählten Chips. Predictive Back, Splash in der App-Farbe.
+  Offen: Screenshots (README, F-Droid) im neuen Design, macht der Nutzer.
+
 ## Offen nach V1
 
 - **Google-Entwicklerverifizierung** — läuft (Identität wird geprüft, Stand 2026-07-17). Löst die
@@ -120,6 +132,7 @@ Weitere:
 - **Kompakte „so wird's aussehen"-Post-Vorschau:** der zusammengesetzte Post (Text ⏎ URL ⏎ Hashtags)
   als Ganzes statt nur Einzelteile + Zähler (stand schon im UX-Review).
 - **A11y-Durchgang** vor „für andere öffnen": TalkBack, große Schrift, Kontraste.
+  Kontraste und Tippflächen sind seit v1.1.0 erledigt.
 
 Niedrige Priorität / bewusst skeptisch (Fokus-Verwässerung):
 - Weitere Netzwerke (Nostr/Lemmy/Pixelfed …), Home-Screen-Widget, Statistik-Dashboard.

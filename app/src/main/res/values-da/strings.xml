@@ -49,6 +49,8 @@
     <string name="metadata_title">Metadata</string>
     <string name="metadata_missing">Ingen metadata fundet. Udfyld venligst manuelt:</string>
     <string name="metadata_retry">Indlæs igen</string>
+    <string name="metadata_expand">Fold metadata ud</string>
+    <string name="metadata_collapse">Fold metadata sammen</string>
     <string name="label_meta_title">Titel</string>
     <string name="label_meta_description">Beskrivelse</string>
 
@@ -145,8 +147,6 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Lyst</string>
     <string name="theme_dark">Mørkt</string>
-    <string name="dynamic_colors_label">Dynamiske farver</string>
-    <string name="dynamic_colors_desc">Farver fra systemets baggrund (Material You). Giver højere kontrast, især i mørk tilstand.</string>
     <string name="language_heading">Sprog</string>
     <string name="language_system">Systemsprog</string>
 
@@ -156,6 +156,8 @@
     <string name="about_privacy">Ingen telemetri, ingen analytics. Loginoplysninger gemmes udelukkende krypteret på enheden. Dine opslag går til din Mastodon-instans og til Bluesky. Er AI slået til, sendes artiklens titel og beskrivelse til den udbyder, du vælger (Mammouth, OpenAI, Anthropic eller Google). Uden AI forlader intet af det enheden.</string>
     <string name="about_source">Kildekode på GitHub</string>
     <string name="about_author_prefix">Et privat projekt af</string>
+    <string name="about_font">Skrifttype: Mona Sans fra GitHub, under SIL Open Font License 1.1.</string>
+    <string name="about_font_license">Skrifttypelicens</string>
 
     <!-- Log -->
     <string name="log_copy">Kopiér til udklipsholder</string>

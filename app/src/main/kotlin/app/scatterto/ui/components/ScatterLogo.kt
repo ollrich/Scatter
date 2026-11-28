@@ -1,13 +1,22 @@
 package app.scatterto.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.scatterto.R
 import app.scatterto.ui.theme.BlueskyBlue
 import app.scatterto.ui.theme.MastodonViolet
+import app.scatterto.ui.theme.WordmarkStyle
 
 /**
  * Das Scatter-Motiv ohne Hintergrund für die App selbst (Titelleiste, Menü, Über). Das App-Icon
@@ -35,6 +44,33 @@ fun ScatterLogo(modifier: Modifier = Modifier) {
                 center = Offset(dx + (cx - MIN_X) * scale, dy + (cy - MIN_Y) * scale),
             )
         }
+    }
+}
+
+/**
+ * Wortmarke „Scatter" mit dem Punkte-Logo dahinter (Kopfzeile, Menü). Das Logo steht rechts vom
+ * Namen, nicht davor: Links sitzt schon der runde Menüknopf, zwei Kreisformen nebeneinander würden
+ * konkurrieren; außerdem beginnt der Name so auf derselben Fluchtlinie wie die Titel der
+ * Unterseiten. Nicht am rechten Rand, denn dort erwartet man in Material 3 Aktionen.
+ *
+ * Der große Quellpunkt sitzt auf der Grundlinie der Schrift, wie ein Satzpunkt, aus dem die
+ * Bahnen nach rechts oben davonfliegen.
+ */
+@Composable
+fun ScatterWordmark(modifier: Modifier = Modifier) {
+    Row(modifier) {
+        Text(
+            stringResource(R.string.app_name),
+            style = WordmarkStyle,
+            modifier = Modifier.alignByBaseline(),
+        )
+        Spacer(Modifier.width(3.dp))
+        // Unterkante des Motivs = Unterkante des Quellpunkts (Kreis berührt die Box unten).
+        ScatterLogo(
+            Modifier
+                .size(24.dp)
+                .alignBy { it.measuredHeight },
+        )
     }
 }
 

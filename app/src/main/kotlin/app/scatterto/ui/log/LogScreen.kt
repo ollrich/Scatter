@@ -8,11 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -32,6 +28,7 @@ import app.scatterto.R
 import app.scatterto.data.log.EventLog
 import app.scatterto.data.log.LogLevel
 import app.scatterto.ui.AppViewModelProvider
+import app.scatterto.ui.components.BackButton
 import kotlinx.coroutines.launch
 
 /**
@@ -52,11 +49,7 @@ fun LogScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.menu_log)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
+                navigationIcon = { BackButton(onBack) },
             )
         },
     ) { padding ->

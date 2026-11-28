@@ -49,6 +49,8 @@
     <string name="metadata_title">Metadaten</string>
     <string name="metadata_missing">Keine Metadaten gefunden. Bitte manuell ergänzen:</string>
     <string name="metadata_retry">Erneut laden</string>
+    <string name="metadata_expand">Metadaten aufklappen</string>
+    <string name="metadata_collapse">Metadaten einklappen</string>
     <string name="label_meta_title">Titel</string>
     <string name="label_meta_description">Beschreibung</string>
 
@@ -145,8 +147,6 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
-    <string name="dynamic_colors_label">Dynamische Farben</string>
-    <string name="dynamic_colors_desc">Farben aus dem System-Hintergrund (Material You). Sorgt für höheren Kontrast, besonders im Dunkel-Modus.</string>
     <string name="language_heading">Sprache</string>
     <string name="language_system">Systemsprache</string>
 
@@ -156,6 +156,8 @@
     <string name="about_privacy">Keine Telemetrie, kein Analytics. Zugangsdaten liegen ausschließlich verschlüsselt auf dem Gerät. Deine Posts gehen an deine Mastodon-Instanz und an Bluesky. Ist die KI aktiv, werden Titel und Beschreibung des Artikels an den von dir gewählten Anbieter gesendet (Mammouth, OpenAI, Anthropic oder Google). Ohne KI verlässt nichts davon das Gerät.</string>
     <string name="about_source">Quellcode auf GitHub</string>
     <string name="about_author_prefix">Ein privates Projekt von</string>
+    <string name="about_font">Schrift: Mona Sans von GitHub, unter der SIL Open Font License 1.1.</string>
+    <string name="about_font_license">Schriftlizenz</string>
 
     <!-- Protokoll -->
     <string name="log_copy">In Zwischenablage kopieren</string>

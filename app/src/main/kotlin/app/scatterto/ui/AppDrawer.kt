@@ -7,9 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Close
@@ -19,11 +18,10 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,15 +29,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.scatterto.R
-import app.scatterto.ui.components.ScatterLogo
 import app.scatterto.ui.components.NetworkHeader
+import app.scatterto.ui.components.RoundIconButton
+import app.scatterto.ui.components.ScatterWordmark
 import app.scatterto.ui.main.MainUiState
 import app.scatterto.ui.theme.BlueskyBlue
 import app.scatterto.ui.theme.MastodonViolet
-import app.scatterto.ui.theme.isLightTheme
 
 /** Inhalt des Slide-Panels: Account-Kopf + Menüpunkte (§3). [onOpen] navigiert per Route. */
 @Composable
@@ -54,16 +52,13 @@ fun AppDrawerContent(state: MainUiState, onClose: () -> Unit, onOpen: (String) -
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ScatterLogo(Modifier.size(32.dp))
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
+                // Gleiche Wortmarke wie in der Kopfzeile der Hauptseite (Logo hinter dem Namen).
+                ScatterWordmark(Modifier.weight(1f))
+                RoundIconButton(
+                    icon = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.menu_close),
+                    onClick = onClose,
                 )
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.menu_close))
-                }
             }
 
             Spacer(Modifier.height(8.dp))
@@ -72,8 +67,12 @@ fun AppDrawerContent(state: MainUiState, onClose: () -> Unit, onOpen: (String) -
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { onOpen(Routes.ACCOUNTS) }
+                    .heightIn(min = 48.dp)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = stringResource(R.string.menu_accounts),
+                    ) { onOpen(Routes.ACCOUNTS) }
                     .padding(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -101,14 +100,17 @@ fun AppDrawerContent(state: MainUiState, onClose: () -> Unit, onOpen: (String) -
 
 @Composable
 private fun DrawerItem(label: String, icon: ImageVector, onClick: () -> Unit) {
-    // Menü-Icons im Hell-Modus in der Primärfarbe (Marken-Blau bzw. Material You, je nach Schalter);
-    // im Dunkel-Modus unverändert die Standard-Icon-Farbe.
-    val iconTint = if (isLightTheme()) MaterialTheme.colorScheme.primary else LocalContentColor.current
+    // Symbole blau (Bedienung), Beschriftung in voller Textfarbe. Materials Standard wäre beides
+    // gedämpft, im Dunkeln also Mint, das in Scatter „gesendet" bedeutet.
     NavigationDrawerItem(
         label = { Text(label) },
-        icon = { Icon(icon, contentDescription = null, tint = iconTint) },
+        icon = { Icon(icon, contentDescription = null) },
         selected = false,
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
+        colors = NavigationDrawerItemDefaults.colors(
+            unselectedIconColor = MaterialTheme.colorScheme.primary,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+        ),
     )
 }

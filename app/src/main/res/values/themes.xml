@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Fenster-Basistheme vor dem Compose-Aufbau; Compose übernimmt danach das Theming.
-         values-night liefert die dunkle Variante (Dark Mode systemabhängig, §2). -->
-    <style name="Theme.ScatterTo" parent="android:Theme.Material.Light.NoActionBar" />
+         values-night liefert die dunkle Variante (Dark Mode systemabhängig, §2). Fenster und
+         Splash tragen schon den App-Grund; ist Hell/Dunkel in der App fest gewählt, meldet
+         ThemePreferences das dem System, sodass auch dann das passende Theme greift. -->
+    <style name="Theme.ScatterTo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+    </style>
 </resources>

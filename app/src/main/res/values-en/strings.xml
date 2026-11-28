@@ -49,6 +49,8 @@
     <string name="metadata_title">Metadata</string>
     <string name="metadata_missing">No metadata found. Please fill in manually:</string>
     <string name="metadata_retry">Reload</string>
+    <string name="metadata_expand">Expand metadata</string>
+    <string name="metadata_collapse">Collapse metadata</string>
     <string name="label_meta_title">Title</string>
     <string name="label_meta_description">Description</string>
 
@@ -145,8 +147,6 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="dynamic_colors_label">Dynamic colours</string>
-    <string name="dynamic_colors_desc">Colours from the system wallpaper (Material You). Gives higher contrast, especially in dark mode.</string>
     <string name="language_heading">Language</string>
     <string name="language_system">System language</string>
 
@@ -156,6 +156,8 @@
     <string name="about_privacy">No telemetry, no analytics. Credentials are stored encrypted on the device only. Your posts go to your Mastodon instance and to Bluesky. If AI is enabled, the article\'s title and description are sent to the provider you choose (Mammouth, OpenAI, Anthropic or Google). Without AI, none of that leaves the device.</string>
     <string name="about_source">Source code on GitHub</string>
     <string name="about_author_prefix">A personal project by</string>
+    <string name="about_font">Typeface: Mona Sans by GitHub, under the SIL Open Font License 1.1.</string>
+    <string name="about_font_license">Font licence</string>
 
     <!-- Log -->
     <string name="log_copy">Copy to clipboard</string>

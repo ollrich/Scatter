@@ -24,7 +24,7 @@ Die App ersetzt keine bestehende Web-Infrastruktur; sie ist ein eigenständiger,
 | Plattform | Native Android |
 | `applicationId` | `app.scatterto` (neutral, ohne personenbezogene Daten; nach erstem Release unveränderlich) |
 | Sprache | Kotlin |
-| UI-Framework | Jetpack Compose + Material 3 (Material You) |
+| UI-Framework | Jetpack Compose + Material 3, feste Palette in der Designsprache von 1radioe (§12.4 Nr. 5) |
 | `minSdk` | 34 (Android 14) |
 | `targetSdk` | 35 (Android 15) |
 | Dark Mode | Pflicht — System-abhängig (hell/dunkel folgt Systemeinstellung) |
@@ -283,3 +283,4 @@ Ergebnis eines technischen Reviews dieses Pflichtenhefts. **Alle Punkte in 12.1 
 | 2 | URL im Bluesky-Text | **Volle URL im Text**, keine Kürzungslogik. Konsequenz: dynamisches Längenbudget im KI-Prompt (§12.2 Nr. 3). |
 | 3 | Modellauswahl | **4 vordefinierte Modelle + Freitextfeld „Eigene Modell-ID"**. Eingearbeitet in §4.1. |
 | 4 | Nur ein Netzwerk verbunden | **Ein verbundenes Netzwerk genügt**: KI generiert weiterhin beide Texte (bleibt ein Call), aktiv und sendbar ist nur der Bereich der verbundenen Netzwerke. Eingearbeitet in §5.5. |
+| 5 | Gestaltung (entschieden 2026-11-28, ab 1.1.0) | **Designsprache wie 1radioe**: Schrift Mona Sans, Navy und Weiß als Basis (Dunkelmodus Navy), Markenblau `#1A80B6` für Bedienflächen und im Hellen auch für Links, Mint für „gesendet", Radius-Skala 10/12/18/24 dp, runde Umriss-Knöpfe, Navy-Aktionsleiste. **Dynamische Farben (Material You) entfallen.** Details in `design/DESIGN.md`. |

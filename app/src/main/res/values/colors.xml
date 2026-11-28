@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Grund des Fensters vor dem ersten Compose-Frame (Splash, Fenster), wie surface in Theme.kt.
+         values-night liefert Navy. Gleiche Farbe wie die App, damit beim Start nichts aufblitzt. -->
+    <color name="window_background">#FCFCFD</color>
+</resources>
