@@ -72,11 +72,12 @@ Seit V1:
 
 ## Offen nach V1
 
-- **Google-Entwicklerverifizierung** — läuft (Identität wird geprüft, Stand 2026-07-17). Löst die
-  reputationsbasierte Play-Protect-Warnung („unverifiziert", kein Malware-Fund); Scatter nutzt keine
-  hart geblockten Sensibel-Permissions, wird also nur gewarnt, nicht install-geblockt. Rollout der
-  Sideload-Verifizierungspflicht ab Sept. 2026 regional, global bis 2027.
-- **F-Droid-Veröffentlichung** — nach der Google-Verifizierung. Vorarbeit steht (fastlane-Metadaten
+- **Google-Entwicklerverifizierung** ✅ (2026-11-30): Identität bestätigt, Paketname `app.scatterto`
+  in der Android Developer Console registriert (1 Schlüssel, Release-Zertifikat `36:B4:74:D5:…`).
+  Eigentumsnachweis per Nachweis-APK aus dem manuellen Workflow `adi-registration.yml` (legt das
+  Konsolen-Snippet nur beim Build in `assets/adi-registration.properties`). Neuer Signatur-Schlüssel
+  hieße: dort neu registrieren.
+- **F-Droid-Veröffentlichung** — als Nächstes (Google-Verifizierung erledigt). Vorarbeit steht (fastlane-Metadaten
   + Screenshots liegen); zu tun: Build-Rezept (`app.scatterto.yml`) und Reproducible-Build-Setup
   vorbereiten, dann Merge-Request ins `fdroiddata`-Repo (macht der Nutzer über seinen GitLab-Account).
   Risiko: sehr neuer Stack (AGP 9.3 / compileSdk 37) könnte F-Droids Build-Server überholen; RB mit
