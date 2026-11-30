@@ -88,7 +88,6 @@ Keine Telemetrie, kein Analytics. Zugangsdaten (Tokens, App-Password, JWTs) lieg
 Grobe Aussicht, ohne festen Termin:
 
 - **Mehrere Accounts** je Netzwerk, mit Sprachzuweisung pro Konto.
-- **F-Droid-Veröffentlichung.**
 
 ### Technik
 
@@ -154,7 +153,6 @@ See the German section above.
 Rough outlook, no fixed timeline:
 
 - **Multiple accounts** per network, with a language assigned per account.
-- **F-Droid release.**
 
 ### Tech
 

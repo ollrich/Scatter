@@ -62,7 +62,7 @@ Seit V1:
   „gesendet", Navy-Aktionsleiste, runde Umriss-Knöpfe, Radius-Skala. Dynamische Farben
   entfernt. Barrierefreiheit: Kontraste per Test, 48-dp-Tippflächen, TalkBack-Beschreibung an
   aufklappbaren Zeilen, Haken an gewählten Chips. Predictive Back, Splash in der App-Farbe.
-  Offen: Screenshots (README, F-Droid) im neuen Design, macht der Nutzer.
+  Offen: Screenshots (README, fastlane) im neuen Design, macht der Nutzer.
 - **v1.1.1** (2026-11-28): Menü-Symbole in der gedämpften Textfarbe (dunkel Mint, hell
   `#3D4A66`) statt Blau, wie die Nummern vor den Sendern in 1radioe.
 - **v1.1.2** (2026-11-28): Menü-Symbole in Markenblau `#1A80B6`, in beiden Themes (statt Mint
@@ -77,11 +77,6 @@ Seit V1:
   Eigentumsnachweis per Nachweis-APK aus dem manuellen Workflow `adi-registration.yml` (legt das
   Konsolen-Snippet nur beim Build in `assets/adi-registration.properties`). Neuer Signatur-Schlüssel
   hieße: dort neu registrieren.
-- **F-Droid-Veröffentlichung** — als Nächstes (Google-Verifizierung erledigt). Vorarbeit steht (fastlane-Metadaten
-  + Screenshots liegen); zu tun: Build-Rezept (`app.scatterto.yml`) und Reproducible-Build-Setup
-  vorbereiten, dann Merge-Request ins `fdroiddata`-Repo (macht der Nutzer über seinen GitLab-Account).
-  Risiko: sehr neuer Stack (AGP 9.3 / compileSdk 37) könnte F-Droids Build-Server überholen; RB mit
-  R8 ist machbar, aber fummelig.
 - **Guthaben-Anzeige für Claude** (Nutzer 2026-11-28, später; ggf. auch OpenAI/Gemini). Stand der
   Recherche: Keiner der drei Anbieter hat einen Endpunkt für das Restguthaben. Anthropic liefert
   Kosten über die Usage and Cost Analytics API, aber nur mit Admin-Zugang (zu viele Rechte fürs
@@ -92,18 +87,8 @@ Seit V1:
 
 ## Nach V1
 
-- **F-Droid-Veröffentlichung** (Nutzer-Plan 2026-07-16, zusätzlich zur Google-Verifizierung, nicht
-  statt): Passt gut — MIT, reine FOSS-Deps, keine Play Services, und die `signingConfig` scheitert
-  ohne `SIGNING_*`-Env-Vars bewusst nicht (F-Droid baut aus dem Quellcode).
-  - **Anti-Feature „NonFreeNet" erwarten** (proprietäre KI-APIs) — kein Blocker, aber ein Label.
-  - **Wichtigste Entscheidung — Signatur:** F-Droid signiert standardmäßig mit **eigenem Key** →
-    andere Signatur als die GitHub/Obtainium-APK → Nutzer müssten zum Wechseln deinstallieren.
-    **Ziel daher: Reproducible Builds** (F-Droid baut nach, vergleicht byte-genau, veröffentlicht
-    die **eigene signierte** APK) → eine Signatur für alle, Fingerprint `36b474d5…` bleibt stabil.
-  - Vorarbeit: Merge-Request ins `fdroiddata`-Repo (Build-Rezept) und Screenshots (Doppelnutzen
-    mit der README). Beschreibungstexte liegen seit v0.9.6 unter `fastlane/metadata/android/`
-    (de/en/da). Tag-Schema `v*` passt bereits.
-  - **Ersetzt die Google-Entwicklerverifizierung nicht** — ab 2027 fallen alt. Stores auch darunter.
+- ~~**F-Droid-Veröffentlichung**~~ — verworfen (Nutzer 2026-11-30). Verteilung bleibt GitHub
+  Releases + Obtainium. Die Texte unter `fastlane/metadata/android/` bleiben liegen (schaden nicht).
 - **README / GitHub-Repo auf Stand bringen** — der V1-Schritt nach der neuen Tonalität, bewusst als
   ein Paket (Nutzer 2026-07-17: „bedarf besonderer Aufmerksamkeit"):
   - **Funktionsumfang** aktualisieren: KI optional und ab Werk aus, vier Anbieter, Menü „KI",
@@ -112,14 +97,13 @@ Seit V1:
     Worten"): mit Mammouth ist der Funktionsumfang am größten — Guthaben-/Credit-Anzeige und die
     Anbieter-übergreifende Modellvielfalt (GPT/Claude/Mistral/Gemini/Kimi/Qwen unter einem Token)
     gibt es nur dort. Im Fließtext beiläufig mittragen, nicht als Werbeblock. Betrifft README (DE/EN)
-    und die F-Droid-`full_description` (de/en/da).
+    und die `full_description` unter `fastlane/` (de/en/da).
   - **Namensänderung Scatter konsistent** durchziehen (README, About, alle `.md`).
   - **About** überarbeiten (Funktionsumfang, nicht nur der Datenschutztext).
   - **Screenshots** → `docs/screenshots/`, macht der Nutzer selbst nach der neuen Tonalität;
-    Doppelnutzen mit den F-Droid-Metadaten (`fastlane/metadata/android/*/`, liegen seit v0.9.6).
-  - **F-Droid-Bedarf gleich mitziehen**, nicht zweimal anfassen.
+    dazu die Bilder unter `fastlane/metadata/android/*/`.
   - **Entschieden 2026-07-17:** Das **Pflichtenheft bleibt im Repo** — 53 Kotlin-Dateien verweisen
-    per `§`-Kommentar darauf, ohne die Datei zeigten die ins Leere (F-Droid-Leser lesen den Code).
+    per `§`-Kommentar darauf, ohne die Datei zeigten die ins Leere (Leser des Quellcodes).
     Die **README verlinkt es aber nicht mehr** (öffentliche Ansicht = fertiges Produkt, keine
     offene Werkstatt). Betrifft README-Zeile 67 (DE) und 127 (EN), die beide Dokumente in einem
     Satz nennen. Offen: ob der Backlog ebenso nur entlinkt oder ganz aus dem Repo genommen wird.
