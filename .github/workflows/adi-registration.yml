@@ -1,0 +1,73 @@
+# Nachweis-APK für die Google-Entwicklerverifizierung (Paketnamen-Registrierung in der
+# Android Developer Console): eine mit dem Release-Schlüssel signierte APK, die das Snippet
+# der Konsole in assets/adi-registration.properties trägt.
+#
+# Nur manuell (workflow_dispatch). Die Datei wird beim Build erzeugt und nicht eingecheckt,
+# damit sie in keine normale Release-APK gerät. Ergebnis ist ein Workflow-Artifact, kein
+# GitHub Release (Obtainium-Kontrakt, §9.4, bleibt unberührt).
+
+name: ADI-Registrierung
+
+on:
+  workflow_dispatch:
+    inputs:
+      snippet:
+        description: 'Snippet aus der Android Developer Console'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Snippet in die Assets legen
+        run: |
+          mkdir -p app/src/main/assets
+          printf '%s' "$SNIPPET" > app/src/main/assets/adi-registration.properties
+        env:
+          SNIPPET: ${{ inputs.snippet }}
+
+      - name: Keystore aus Secret rekonstruieren
+        run: echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+
+      - name: Signierte Release-APK bauen
+        run: ./gradlew assembleRelease
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/release.p12
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+
+      - name: Keystore entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+
+      - name: Inhalt und Signatur prüfen
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          test "$(unzip -p "$APK" assets/adi-registration.properties)" = "$SNIPPET"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
+          "$APKSIGNER" verify --print-certs "$APK" | grep -qi 'SHA-256 digest: 36b474d52a90e430cbc168ea7cc94139c7441ac35a2ddc8debe4d9cb322b9edc'
+          cp "$APK" scatterto-adi-registration.apk
+        env:
+          SNIPPET: ${{ inputs.snippet }}
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: scatterto-adi-registration
+          path: scatterto-adi-registration.apk
+          retention-days: 7
