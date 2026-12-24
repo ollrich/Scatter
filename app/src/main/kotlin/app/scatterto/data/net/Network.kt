@@ -37,7 +37,9 @@ object Network {
         if (BuildConfig.DEBUG) {
             builder.addInterceptor(
                 HttpLoggingInterceptor().apply {
-                    level = HttpLoggingInterceptor.Level.BODY
+                    // Nur Kopfzeilen, nie BODY: createSession schickt das App-Passwort im Body,
+                    // und die Antwort enthält frische JWTs.
+                    level = HttpLoggingInterceptor.Level.HEADERS
                     // Auch im Debug-Log haben Credentials nichts verloren (§8) — alle drei
                     // Auth-Header-Varianten der angebundenen APIs schwärzen.
                     redactHeader("Authorization")

@@ -1,6 +1,7 @@
 package app.scatterto
 
 import android.app.Application
+import app.scatterto.data.AndroidAppContainer
 import app.scatterto.data.AppContainer
 
 /**
@@ -13,6 +14,6 @@ class ScatterToApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
+        container = AndroidAppContainer(this)
     }
 }

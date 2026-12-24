@@ -7,6 +7,8 @@ import kotlinx.serialization.json.JsonElement
 
 /** AT-Protocol-XRPC-Wire-Modelle (§4.2, §6). */
 
+const val POST_COLLECTION = "app.bsky.feed.post"
+
 @Serializable
 data class CreateSessionRequest(val identifier: String, val password: String)
 
@@ -44,17 +46,22 @@ data class UploadBlobResponse(val blob: JsonElement)
 data class CreateRecordRequest(
     val repo: String,
     val record: PostRecord,
-    val collection: String = "app.bsky.feed.post",
+    /** Von der App vergeben: Damit gibt es den Post höchstens einmal (§12.1 Nr. 5). */
+    val rkey: String,
+    val collection: String = POST_COLLECTION,
 )
 
 @Serializable
 data class CreateRecordResponse(val uri: String, val cid: String)
 
 @Serializable
+data class RecordResponse(val uri: String)
+
+@Serializable
 data class PostRecord(
     val text: String,
     val createdAt: String,
-    @SerialName("\$type") val type: String = "app.bsky.feed.post",
+    @SerialName("\$type") val type: String = POST_COLLECTION,
     val langs: List<String> = listOf("en"), // §12.2 Nr. 1
     val facets: List<Facet>? = null,
     val embed: ExternalEmbed? = null,

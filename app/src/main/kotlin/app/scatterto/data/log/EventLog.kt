@@ -1,6 +1,7 @@
 package app.scatterto.data.log
 
 import androidx.annotation.StringRes
+import app.scatterto.core.redactSecrets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +19,8 @@ data class LogEntry(val timestamp: Long, val level: LogLevel, val message: Strin
  * bleiben in ihrer Ursprungssprache, da sie als fertiger Text gespeichert sind).
  *
  * **Niemals Credentials protokollieren** (§8): keine Tokens, App-Passwörter oder JWTs.
- * Erlaubt sind URLs, Modell-IDs, HTTP-Status und API-Fehlermeldungen.
+ * Erlaubt sind URLs, Modell-IDs, HTTP-Status und API-Fehlermeldungen. Als letztes Netz läuft jede
+ * Meldung durch [redactSecrets].
  */
 class EventLog(
     private val capacity: Int = 50,
@@ -40,7 +42,7 @@ class EventLog(
 
     @Synchronized
     private fun add(level: LogLevel, message: String) {
-        val next = _entries.value + LogEntry(System.currentTimeMillis(), level, message)
+        val next = _entries.value + LogEntry(System.currentTimeMillis(), level, redactSecrets(message))
         _entries.value = if (next.size > capacity) next.takeLast(capacity) else next
     }
 

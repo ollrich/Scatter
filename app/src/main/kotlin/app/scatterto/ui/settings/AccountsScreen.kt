@@ -130,6 +130,7 @@ private fun MastodonCard(state: SettingsUiState, viewModel: SettingsViewModel, o
                 label = { Text(stringResource(R.string.masto_token_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
             )
             PrimaryButton(

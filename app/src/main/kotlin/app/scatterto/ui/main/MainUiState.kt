@@ -97,6 +97,9 @@ data class MainUiState(
     /** URL im Feld weicht von der zuletzt geladenen ab → „Generieren" wieder anbieten. */
     val urlChanged: Boolean get() = urlInput.isNotBlank() && urlInput.trim() != fetchedUrl
 
+    /** Mindestens ein Post ist unterwegs: so lange weder senden noch neu generieren (§7). */
+    val isSending: Boolean get() = mastodonStatus is PostStatus.Pending || blueskyStatus is PostStatus.Pending
+
     /** Alle sendbaren Ziele erfolgreich → Abschluss-Zustand (Neuer-Artikel-Aktion). */
     val allSent: Boolean get() = hasSendableTarget &&
         (!mastodonSendable || mastodonStatus is PostStatus.Success) &&
@@ -115,7 +118,8 @@ data class MainUiState(
      */
     val canGenerate: Boolean get() = !aiTokenMissing && urlInput.isNotBlank() && hasActiveTarget &&
         // Metadaten-Pflicht nur bei aktiver KI (die braucht Grundlage); wer selbst schreibt, nicht.
-        (!aiEnabled || metadataPhase != MetadataPhase.NeedsManual || hasMetadata)
+        // Eine andere URL im Feld wird ohnehin frisch geladen.
+        (!aiEnabled || metadataPhase != MetadataPhase.NeedsManual || hasMetadata || urlChanged)
 
     val isDone: Boolean get() = generationPhase is GenerationPhase.Done
 

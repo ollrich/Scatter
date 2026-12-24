@@ -4,6 +4,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import retrofit2.HttpException
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Strukturierter API-Fehler. Retrofit liefert von sich aus nur „HTTP 400 Bad Request" — die
@@ -47,6 +49,37 @@ suspend fun <T> apiCall(block: suspend () -> T): T = try {
 } catch (e: HttpException) {
     throw ApiException(e.toApiError())
 }
+
+/**
+ * Wie `runCatching`, lässt aber den Abbruch einer Coroutine durch. Mit `runCatching` liefe ein
+ * abgebrochener Vorgang (neuer Artikel geteilt) einfach weiter und schriebe sein Ergebnis über den
+ * neuen Stand.
+ */
+inline fun <T> catching(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Throwable) {
+    Result.failure(e)
+}
+
+/** Fehler, dessen Text schon in der App-Sprache formuliert ist und keine fremden Inhalte trägt. */
+class UserFacingException(message: String) : Exception(message)
+
+/**
+ * Fehlertext, der in Oberfläche und Protokoll darf, sonst null. Bewusst eine Positivliste (§8):
+ * OkHttp und kotlinx.serialization zitieren in ihren Meldungen Header-Werte bzw. Stücke der
+ * Antwort, da könnten Tokens oder JWTs drinstehen.
+ */
+fun Throwable.safeMessage(): String? = when (this) {
+    is ApiException -> error.readable
+    is UserFacingException -> message
+    is IOException -> message
+    else -> null
+}
+
+/** Für das Protokoll: der sichere Text, sonst wenigstens die Art des Fehlers. */
+fun Throwable.logMessage(): String = safeMessage() ?: javaClass.simpleName
 
 /** Liest den Fehler-Body genau einmal aus und wertet ihn aus. */
 fun HttpException.toApiError(): ApiError {

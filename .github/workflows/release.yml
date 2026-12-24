@@ -1,11 +1,15 @@
-# Release-Build für ScatterTo (Pflichtenheft §9.3):
-# Läuft bei Push eines v*-Tags, baut eine signierte Release-APK und hängt sie
+# Release-Build für Scatter (Pflichtenheft §9.3):
+# Läuft bei Push eines v*-Tags, testet, baut eine signierte Release-APK und hängt sie
 # als einziges Asset an ein GitHub Release (Obtainium-Kontrakt, §9.4).
 #
-# Voraussetzung: Das Android-Gradle-Projekt existiert im Repo-Root und die
-# signingConfig in app/build.gradle.kts liest die vier SIGNING_*-Env-Variablen (
-# SIGNING_STORE_FILE, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD).
-# Die vier Secrets sind im Repo hinterlegt.
+# Zwei Jobs mit Absicht: Der eine kennt den Signatur-Schlüssel, darf im Repo aber nur lesen;
+# der andere darf veröffentlichen, sieht aber keine Secrets.
+#
+# Fremde Actions sind auf Commits festgelegt statt auf Tags: Ein Tag lässt sich nachträglich
+# auf anderen Code umbiegen, ein Commit nicht. Beim Aktualisieren den Kommentar mitziehen.
+#
+# Die signingConfig in app/build.gradle.kts liest die vier SIGNING_*-Env-Variablen
+# (SIGNING_STORE_FILE, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD).
 
 name: Release
 
@@ -14,21 +18,39 @@ on:
     tags:
       - 'v*'
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v5
+      # Obtainium erkennt Updates am versionName; Tag und App müssen zusammenpassen (§9.4).
+      - name: Tag gegen versionName prüfen
+        run: |
+          VERSION=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "::error::Tag $TAG passt nicht zu versionName $VERSION"
+            exit 1
+          fi
+        env:
+          TAG: ${{ github.ref_name }}
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Vor dem Signieren: Was die Tests nicht besteht, wird nicht veröffentlicht.
+      - name: Unit-Tests
+        run: ./gradlew testDebugUnitTest
 
       - name: Keystore aus Secret rekonstruieren
         run: echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
@@ -43,21 +65,52 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
 
-      - name: APK versioniert benennen
-        run: cp app/build/outputs/apk/release/app-release.apk "scatterto-${{ github.ref_name }}.apk"
+      - name: Keystore entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+
+      # Mit einem anderen Schlüssel signiert ließe sich die APK nicht über die alte installieren.
+      - name: Signatur prüfen und APK versioniert benennen
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
+          "$APKSIGNER" verify --print-certs "$APK" | grep -qi 'SHA-256 digest: 36b474d52a90e430cbc168ea7cc94139c7441ac35a2ddc8debe4d9cb322b9edc'
+          cp "$APK" "scatterto-$TAG.apk"
+        env:
+          TAG: ${{ github.ref_name }}
+
+      - name: APK an den Release-Job übergeben
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: apk
+          path: scatterto-${{ github.ref_name }}.apk
+          if-no-files-found: error
+          retention-days: 1
 
       # R8 obfuskiert seit v0.9.7 — ohne diese Datei ist ein Stacktrace aus einem Release-Build
       # nicht entzifferbar. Bewusst NUR als Workflow-Artifact, nicht als Release-Asset: das
       # Release trägt genau eine APK (Obtainium-Kontrakt, §9.4).
       - name: R8-Mapping sichern
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: mapping-${{ github.ref_name }}
           path: app/build/outputs/mapping/release/mapping.txt
           retention-days: 90
 
-      - name: GitHub Release erstellen
-        uses: softprops/action-gh-release@v3
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
-          files: scatterto-${{ github.ref_name }}.apk
-          generate_release_notes: true
+          name: apk
+
+      # gh ist auf dem Runner vorinstalliert, das spart eine fremde Action mit Schreibrecht.
+      - name: GitHub Release erstellen
+        run: gh release create "$TAG" "scatterto-$TAG.apk" --verify-tag --title "$TAG" --generate-notes
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}

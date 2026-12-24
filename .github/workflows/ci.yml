@@ -1,5 +1,6 @@
-# CI für ScatterTo: baut und testet bei jedem Push/PR auf main.
-# (Release-Builds macht release.yml bei v*-Tags.)
+# CI für Scatter: baut und testet bei jedem Push/PR auf main.
+# (Release-Builds macht release.yml bei v*-Tags; dort steht auch, warum Actions auf Commits
+# festgelegt sind.)
 
 name: CI
 
@@ -15,14 +16,38 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Unit-Tests + Debug-Build
         run: ./gradlew testDebugUnitTest assembleDebug
+
+  # Meldet GitHub alle Gradle-Abhängigkeiten, auch die mittelbaren. Aus den Gradle-Dateien allein
+  # liest GitHub sie nicht heraus, und ohne die Liste warnt Dependabot vor keiner Lücke.
+  dependencies:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # verlangt die Dependency-Submission-API
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Nur was in der App steckt, nicht die Bausteine der Build-Werkzeuge.
+          dependency-graph-include-configurations: releaseRuntimeClasspath

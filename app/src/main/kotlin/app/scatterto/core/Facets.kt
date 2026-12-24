@@ -46,12 +46,15 @@ private fun facetAt(post: String, charStart: Int, length: Int, feature: FacetFea
 fun computeFacets(post: String, url: String?): List<Facet> {
     val facets = mutableListOf<Facet>()
 
+    // Getrimmt wie in composePost: Mit einem Leerzeichen am Ende fände sich die URL sonst nicht im
+    // Post, und der Link wäre nicht klickbar.
+    val link = url?.trim().orEmpty()
     var urlRange: IntRange? = null
-    if (!url.isNullOrEmpty()) {
-        val start = post.indexOf(url)
+    if (link.isNotEmpty()) {
+        val start = post.indexOf(link)
         if (start >= 0) {
-            urlRange = start until (start + url.length)
-            facets += facetAt(post, start, url.length, FacetFeature(FACET_LINK_TYPE, uri = url))
+            urlRange = start until (start + link.length)
+            facets += facetAt(post, start, link.length, FacetFeature(FACET_LINK_TYPE, uri = link))
         }
     }
 

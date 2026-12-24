@@ -8,12 +8,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.scatterto.data.AppContainer
 import app.scatterto.R
+import app.scatterto.core.cleanToken
 import app.scatterto.data.mammouth.MammouthProvider
 import app.scatterto.data.mammouth.ModelCatalog
 import app.scatterto.data.model.AiService
 import app.scatterto.data.model.AiSettings
 import app.scatterto.data.model.PostLanguages
 import app.scatterto.data.net.ApiException
+import app.scatterto.data.net.catching
+import app.scatterto.data.net.safeMessage
 import kotlinx.coroutines.launch
 
 /**
@@ -25,7 +28,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     var uiState by mutableStateOf(SettingsUiState())
         private set
 
-    private fun str(id: Int): String = container.appContext.getString(id)
+    private fun str(id: Int): String = container.text(id)
 
     init {
         load()
@@ -121,7 +124,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
      */
     private fun refreshBudget() {
         val service = uiState.activeAiService
-        val token = uiState.currentToken.trim()
+        val token = cleanToken(uiState.currentToken)
         viewModelScope.launch {
             val budget = container.aiRepository.budget(service, token)
             // Dienst/Token zwischenzeitlich gewechselt? Dann gehört das Ergebnis nicht mehr hierher.
@@ -132,12 +135,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     /** Modell-Liste des aktiven Dienstes laden — nur nach Token-Eingabe (§4.1). */
     fun refreshModels() {
         val service = uiState.activeAiService
-        val token = uiState.currentToken.trim()
+        val token = cleanToken(uiState.currentToken)
         if (token.isBlank()) return
         refreshBudget()
         uiState = uiState.copy(modelsLoading = true, modelsError = false)
         viewModelScope.launch {
-            val result = runCatching { container.aiRepository.availableModels(service, token) }
+            val result = catching { container.aiRepository.availableModels(service, token) }
             // Dienst zwischenzeitlich gewechselt? Dann veraltetes Ergebnis verwerfen.
             if (uiState.aiService != service.key) return@launch
             uiState = result.fold(
@@ -146,7 +149,12 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                         mammouthAllModels = ids
                         ModelCatalog.mammouthModels(MammouthProvider.fromKey(uiState.mammouthProvider), ids)
                     } else {
-                        ModelCatalog.directModels(service, ids)
+                        // Ein älteres, aber noch gültiges Modell gehört dazu: Es ist das, was die
+                        // App benutzt, auch wenn die gekürzte Liste es nicht mehr aufführt.
+                        val current = uiState.currentModel
+                        ModelCatalog.directModels(service, ids).let {
+                            if (current in ids && current !in it) it + current else it
+                        }
                     }
                     withModels(filtered)
                 },
@@ -154,7 +162,23 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                     uiState.copy(modelsLoading = false, modelsError = true, availableModels = emptyList())
                 },
             )
+            result.onSuccess { ids -> persistPreselection(service, ids) }
         }
+    }
+
+    /**
+     * Was hier als Modell steht, muss auch gelten. Hat die Liste das gespeicherte ersetzt (noch
+     * keins gewählt oder vom Anbieter abgeschaltet), wird die Vorauswahl gleich gespeichert, sonst
+     * zeigte die Seite ein anderes Modell an, als die App benutzt. Eine bewusste, noch nicht
+     * gespeicherte Auswahl bleibt dagegen Sache von „Speichern". Mammouth löst beim Generieren
+     * genauso auf wie hier.
+     */
+    private fun persistPreselection(service: AiService, ids: List<String>) {
+        if (service == AiService.MAMMOUTH) return
+        val shown = uiState.currentModel
+        val stored = container.credentialStore.loadAiSettings()
+        if (shown.isBlank() || stored.model(service) in ids) return
+        container.credentialStore.saveAiSettings(stored.copy(models = stored.models + (service.key to shown)))
     }
 
     /** Übernimmt die gefilterte Liste und wählt ein Modell vor (Bestand behalten, sonst neuestes). */
@@ -190,7 +214,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
     private fun buildAiSettings(): AiSettings {
         val stored = container.credentialStore.loadAiSettings()
         val tokens = uiState.aiTokens
-            .mapValues { it.value.trim() }
+            .mapValues { cleanToken(it.value) }
             .filterValues { it.isNotBlank() }
         // Gespeicherte Modelle als Basis; nur nicht-leere UI-Werte überschreiben — eine leere
         // Auswahl (Liste noch nicht geladen) darf einen gespeicherten Wert nie löschen.
@@ -217,6 +241,8 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
                 } else {
                     uiState.copy(aiValidation = ValidationState.Invalid(str(R.string.validate_invalid)))
                 }
+            } catch (e: ApiException) {
+                uiState.copy(aiValidation = ValidationState.Invalid(container.text(R.string.validate_failed, e.error.readable)))
             } catch (e: Exception) {
                 uiState.copy(aiValidation = ValidationState.Invalid(str(R.string.validate_offline)))
             }
@@ -234,7 +260,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             uiState = try {
                 val account = container.mastodonRepository
-                    .connect(uiState.mastodonInstance, uiState.mastodonToken.trim())
+                    .connect(uiState.mastodonInstance, cleanToken(uiState.mastodonToken))
                     .copy(postLanguage = deviceLanguage())
                 container.credentialStore.saveMastodon(account)
                 uiState.copy(
@@ -248,7 +274,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: ApiException) {
                 uiState.copy(mastodonConnecting = false, mastodonError = e.error.readable)
             } catch (e: Exception) {
-                uiState.copy(mastodonConnecting = false, mastodonError = e.message ?: str(R.string.error_connect_failed))
+                uiState.copy(mastodonConnecting = false, mastodonError = e.safeMessage() ?: str(R.string.error_connect_failed))
             }
         }
     }
@@ -283,14 +309,15 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         uiState = uiState.copy(accountInfoLoading = true)
         viewModelScope.launch {
             val mInfo = mastodon?.let {
-                runCatching { container.mastodonRepository.accountInfo(it) }.getOrNull()
+                catching { container.mastodonRepository.accountInfo(it) }.getOrNull()
             }
             val bInfo = bluesky?.let {
-                runCatching { container.blueskyRepository.accountInfo(it) }.getOrNull()
+                catching { container.blueskyRepository.accountInfo(it) }.getOrNull()
             }
             uiState = uiState.copy(
-                mastodonInfo = mInfo,
-                blueskyInfo = bInfo,
+                // Inzwischen getrennt? Dann gehört die Info zu nichts mehr.
+                mastodonInfo = mInfo.takeIf { uiState.mastodonConnected },
+                blueskyInfo = bInfo.takeIf { uiState.blueskyConnected },
                 accountInfoLoading = false,
             )
         }
@@ -324,7 +351,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
             } catch (e: ApiException) {
                 uiState.copy(blueskyConnecting = false, blueskyError = e.error.readable)
             } catch (e: Exception) {
-                uiState.copy(blueskyConnecting = false, blueskyError = e.message ?: str(R.string.error_connect_failed))
+                uiState.copy(blueskyConnecting = false, blueskyError = e.safeMessage() ?: str(R.string.error_connect_failed))
             }
         }
     }

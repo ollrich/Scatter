@@ -55,4 +55,11 @@ class FacetsTest {
         val tags = facets.filter { it.features[0].type == FACET_TAG_TYPE }.mapNotNull { it.features[0].tag }
         assertEquals(listOf("2026wahl"), tags)
     }
+
+    /** Ein Leerzeichen hinter der URL darf den Link nicht kosten (composePost trimmt sie). */
+    @Test fun trailingSpaceInUrlKeepsTheLink() {
+        val url = "https://x.de/a "
+        val facet = computeFacets(composePost("Text", emptyList(), url), url).single()
+        assertEquals("https://x.de/a", facet.features.single().uri)
+    }
 }

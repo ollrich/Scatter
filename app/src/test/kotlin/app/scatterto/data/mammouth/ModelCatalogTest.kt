@@ -166,4 +166,18 @@ class ModelCatalogTest {
         // … und „instruct" darf NICHT global fliegen, sonst verlöre Mistral sein Modell.
         assertTrue("mistral-small-3.2-24b-instruct" in ModelCatalog.mammouthModels(MammouthProvider.MISTRAL, catalog))
     }
+
+    @Test fun successorStaysInTheTier() {
+        val claude = listOf("claude-opus-5-6", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-haiku-5-5")
+        assertEquals("claude-sonnet-5-6", ModelCatalog.successor(AiService.CLAUDE, "claude-sonnet-4-5", claude))
+        assertEquals("claude-haiku-5-5", ModelCatalog.successor(AiService.CLAUDE, "claude-haiku-4-5", claude))
+        val gemini = listOf("gemini-3.5-pro", "gemini-3.5-flash", "gemini-3.5-flash-lite")
+        assertEquals("gemini-3.5-flash", ModelCatalog.successor(AiService.GEMINI, "gemini-2.5-flash", gemini))
+    }
+
+    @Test fun successorIsNeverTheRetiredModelItself() {
+        assertEquals(null, ModelCatalog.successor(AiService.CLAUDE, "claude-opus-5-6", listOf("claude-opus-5-6")))
+        assertEquals(null, ModelCatalog.successor(AiService.CLAUDE, "claude-opus-5-6", emptyList()))
+        assertEquals("gpt-6", ModelCatalog.successor(AiService.MAMMOUTH, "gpt-4o", listOf("gpt-4o", "gpt-6", "mistral-large-4")))
+    }
 }

@@ -206,6 +206,8 @@ Ein Workflow, der bei Push eines Version-Tags (`v*`) ausgelöst wird und:
 3. Eine **signierte Release-APK** baut (`assembleRelease`).
 4. Ein GitHub Release zum Tag erstellt und die APK als **Release-Asset** anhängt.
 
+Seit v1.1.4 außerdem: Tag und `versionName` müssen übereinstimmen, die Unit-Tests laufen vor dem Signieren, der Signatur-Fingerprint wird geprüft, und Signieren und Veröffentlichen sind getrennte Jobs (der eine hat die Secrets, der andere das Schreibrecht). Actions sind auf Commits festgelegt.
+
 Der APK-Dateiname sollte stabil und versioniert sein (z. B. `scatterto-v1.0.0.apk`). Obtainium liest das Release-Asset des jeweils neuesten Releases.
 
 ### 9.4 Obtainium-Kompatibilität
@@ -249,6 +251,7 @@ Ergebnis eines technischen Reviews dieses Pflichtenhefts. **Alle Punkte in 12.1 
 3. **Share-Intents liefern selten nur die URL** (→ §3, §5.1). Viele Apps übergeben in `EXTRA_TEXT` „Titel + URL" oder Fließtext mit eingebetteter URL. Die URL per Regex extrahieren (erste `http(s)://`-URL im Text); ein vorhandenes `EXTRA_SUBJECT` als Titel-Kandidat für den Fallback aus §5.2 vormerken. Enthält der geteilte Text keine URL → Hinweis anzeigen, URL-Feld leer lassen.
 4. **Bluesky-Session persistieren** (→ §4.2). `createSession` ist serverseitig rate-limitiert und darf nicht bei jedem App-Start aufgerufen werden: `accessJwt`/`refreshJwt` verschlüsselt persistieren und wiederverwenden. Auch der `refreshJwt` läuft irgendwann ab bzw. kann invalidiert werden — deshalb bleibt das App-Password gespeichert; scheitert der Refresh, erzeugt das Repository transparent eine neue Session (ohne Nutzerinteraktion).
 5. **Doppelpost-Schutz konkretisiert** (→ §7). Mastodon: `POST /api/v1/statuses` immer mit **`Idempotency-Key`-Header** senden (pro Generierung und Netzwerk eine zufällige UUID, die bis zum bestätigten Erfolg unverändert bleibt) — deckt auch den Timeout-Fall ab („Request kam an, Antwort ging verloren"). Bluesky hat keinen Idempotenz-Mechanismus: Nach einem Timeout mit unklarem Ausgang **nicht** automatisch retryen, sondern Status „unklar — bitte im Profil prüfen" anzeigen und den Retry dem Nutzer überlassen.
+   *Ergänzt mit v1.1.4:* Den Mechanismus gibt es doch. Die App vergibt den Record-Schlüssel (`rkey`, eine TID) selbst und behält ihn über alle Versuche desselben Inhalts; der Server nimmt ihn nur einmal an. Nach jedem fehlgeschlagenen `createRecord` fragt sie per `getRecord` nach, ob der Post da ist. „Unklar" bleibt nur, wenn auch das keine Antwort bringt. Beide Schlüssel und der Sende-Status liegen im `SavedStateHandle` (§12.3 Nr. 4), und Ergebnisse gelten nur für den Artikel, zu dem sie gehören.
 6. **Timeouts differenzieren** (→ §5.2, §5.3). Der LLM-Call braucht ein langes Read-Timeout (**≥ 60 s**) — der OkHttp-Default (10 s) bricht sonst mitten in der Generierung ab. Der OG-Fetch dagegen kurz (≈ 10 s), Redirects folgen, Response-Größe begrenzen (1–2 MB genügen für den `<head>`), realistischen Browser-User-Agent setzen (Default-UAs werden von manchen Seiten geblockt oder ohne OG-Tags beliefert).
 7. **Auto-Backup ausschließen** (→ §8). `android:allowBackup="false"` setzen (oder Backup-Rules, die die Prefs ausschließen). Sonst landen die verschlüsselten Prefs im Google-Backup, die Keystore-Schlüssel wandern aber nicht mit — nach einem Geräte-Restore wäre die App in einem defekten Zustand.
 

@@ -41,4 +41,13 @@ interface BlueskyApi {
         @Header("Authorization") authorization: String,
         @Body request: CreateRecordRequest,
     ): CreateRecordResponse
+
+    /** Gibt es den Record schon? Antwortet mit 400/RecordNotFound, wenn nicht. */
+    @GET("xrpc/com.atproto.repo.getRecord")
+    suspend fun getRecord(
+        @Header("Authorization") authorization: String,
+        @Query("repo") repo: String,
+        @Query("collection") collection: String,
+        @Query("rkey") rkey: String,
+    ): RecordResponse
 }

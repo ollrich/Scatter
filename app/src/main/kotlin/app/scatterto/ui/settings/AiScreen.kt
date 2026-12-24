@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QuestionMark
@@ -46,6 +47,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -177,6 +179,8 @@ fun AiScreen(
                     label = { Text(stringResource(R.string.ai_token_label)) },
                     singleLine = true,
                     visualTransformation = if (tokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    // Sagt der Tastatur, dass sie sich die Eingabe nicht merken darf.
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
                         IconButton(onClick = { tokenVisible = !tokenVisible }) {
                             Icon(
@@ -440,11 +444,6 @@ private fun ModelField(state: SettingsUiState, viewModel: SettingsViewModel) {
                 onValueChange = {},
                 readOnly = true,
                 label = { Text(stringResource(R.string.model_label)) },
-                placeholder = {
-                    // Vor dem ersten Listen-Laden gilt das eingebaute Default-Modell — das Feld
-                    // soll nicht leer wirken, wenn tatsächlich eines wirksam ist.
-                    state.activeAiService.defaultModel.takeIf { it.isNotBlank() }?.let { Text(it) }
-                },
                 trailingIcon = {
                     if (state.modelsLoading) {
                         CircularProgressIndicator(Modifier.size(20.dp), color = ScatterTheme.colors.brand, strokeWidth = 2.dp)

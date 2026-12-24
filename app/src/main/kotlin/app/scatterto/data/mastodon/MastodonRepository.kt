@@ -1,10 +1,12 @@
 package app.scatterto.data.mastodon
 
 import app.scatterto.core.domainOf
+import app.scatterto.core.normalizeBaseUrl
 import app.scatterto.data.model.AccountInfo
 import app.scatterto.data.model.MastodonAccount
 import app.scatterto.data.net.Network
 import app.scatterto.data.net.apiCall
+import app.scatterto.data.net.catching
 import app.scatterto.data.util.DateDisplay
 import java.util.concurrent.ConcurrentHashMap
 
@@ -26,10 +28,10 @@ class MastodonRepository {
      * Verbindet den Account: verify_credentials (Handle/Avatar) + Instanz-Zeichenlimit (§12.2 Nr. 7).
      */
     suspend fun connect(instanceUrlInput: String, token: String): MastodonAccount = apiCall {
-        val instanceUrl = normalizeInstanceUrl(instanceUrlInput)
+        val instanceUrl = normalizeBaseUrl(instanceUrlInput)
         val api = api(instanceUrl)
         val account = api.verifyCredentials(bearer(token))
-        val maxChars = runCatching { api.instance().configuration?.statuses?.maxCharacters }
+        val maxChars = catching { api.instance().configuration?.statuses?.maxCharacters }
             .getOrNull() ?: DEFAULT_MAX_CHARACTERS
 
         MastodonAccount(
@@ -75,16 +77,5 @@ class MastodonRepository {
 
     companion object {
         const val DEFAULT_MAX_CHARACTERS = 500
-
-        /** Ergänzt https:// und einen abschließenden „/" (Retrofit-Basis-URL-Anforderung). */
-        fun normalizeInstanceUrl(input: String): String {
-            val trimmed = input.trim().removeSuffix("/")
-            val withScheme = if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-                trimmed
-            } else {
-                "https://$trimmed"
-            }
-            return "$withScheme/"
-        }
     }
 }

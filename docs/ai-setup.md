@@ -16,9 +16,9 @@ und Netzwerke vor, und du schreibst die Posts selbst.
 | Dienst | Token holen bei | Voreingestelltes Modell | Kurz |
 | --- | --- | --- | --- |
 | **Mammouth** (Standard) | [mammouth.ai](https://mammouth.ai) | Anbieter-Auswahl (Mistral/Claude/GPT/Gemini) | Ein Token, mehrere Modelle im Hintergrund |
-| **Claude** | [console.anthropic.com](https://console.anthropic.com) | `claude-sonnet-4-5` | Eigener Anthropic-Zugang |
-| **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | `gpt-4.1` | Eigener ChatGPT/OpenAI-Zugang |
-| **Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `gemini-2.5-flash` | Google, mit kostenlosem Kontingent |
+| **Claude** | [console.anthropic.com](https://console.anthropic.com) | neuestes, aus der Live-Liste | Eigener Anthropic-Zugang |
+| **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | neuestes, aus der Live-Liste | Eigener ChatGPT/OpenAI-Zugang |
+| **Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | neuestes, aus der Live-Liste | Google, mit kostenlosem Kontingent |
 
 Jeder Dienst speichert seinen eigenen Token, du kannst also jederzeit umschalten, ohne etwas neu
 einzugeben.
@@ -39,7 +39,7 @@ einzugeben.
 2. Unter **API keys** einen neuen Key erzeugen (beginnt mit `sk-ant-`).
 3. Ein Guthaben ist nötig; unter **Billing** einrichten.
 4. Token in der App unter **KI → Claude** einfügen.
-5. Modell bei Bedarf anpassen (Standard: `claude-sonnet-4-5`).
+5. Modell bei Bedarf anpassen. Vorausgewählt ist das neueste, kleinere Stufen kosten weniger.
 
 ## OpenAI (ChatGPT)
 
@@ -47,14 +47,14 @@ einzugeben.
 2. Unter [API keys](https://platform.openai.com/api-keys) einen neuen Key erzeugen (beginnt mit `sk-`).
 3. Ein Zahlungsmittel/Guthaben ist nötig; unter **Billing** einrichten.
 4. Token in der App unter **KI → OpenAI** einfügen.
-5. Modell bei Bedarf anpassen (Standard: `gpt-4.1`).
+5. Modell bei Bedarf anpassen. Vorausgewählt ist das neueste, kleinere Stufen kosten weniger.
 
 ## Gemini (Google)
 
 1. Bei [aistudio.google.com/apikey](https://aistudio.google.com/apikey) mit einem Google-Konto anmelden.
 2. **Create API key** wählen und den Key kopiert bereithalten.
 3. Token in der App unter **KI → Gemini** einfügen.
-4. Modell bei Bedarf anpassen (Standard: `gemini-2.5-flash`).
+4. Modell bei Bedarf anpassen. Vorausgewählt ist das neueste, kleinere Stufen kosten weniger.
 
 Google bietet für Gemini ein kostenloses Kontingent, das für gelegentliches Posten meist ausreicht.
 
@@ -76,9 +76,9 @@ networks, and you write the posts yourself.
 | Service | Get a token at | Default model | Note |
 | --- | --- | --- | --- |
 | **Mammouth** (default) | [mammouth.ai](https://mammouth.ai) | provider choice (Mistral/Claude/GPT/Gemini) | One token, several models behind it |
-| **Claude** | [console.anthropic.com](https://console.anthropic.com) | `claude-sonnet-4-5` | Your own Anthropic account |
-| **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | `gpt-4.1` | Your own ChatGPT/OpenAI account |
-| **Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `gemini-2.5-flash` | Google, with a free tier |
+| **Claude** | [console.anthropic.com](https://console.anthropic.com) | newest, from the live list | Your own Anthropic account |
+| **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | newest, from the live list | Your own ChatGPT/OpenAI account |
+| **Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | newest, from the live list | Google, with a free tier |
 
 Each service keeps its own token, so you can switch at any time without re-entering anything.
 
@@ -96,7 +96,7 @@ Each service keeps its own token, so you can switch at any time without re-enter
 2. Create a new key under **API keys** (starts with `sk-ant-`).
 3. Credits are required; set them up under **Billing**.
 4. Paste the token into the app under **AI → Claude**.
-5. Adjust the model if you like (default: `claude-sonnet-4-5`).
+5. Adjust the model if you like. The newest one is preselected; smaller tiers cost less.
 
 ### OpenAI (ChatGPT)
 
@@ -104,13 +104,13 @@ Each service keeps its own token, so you can switch at any time without re-enter
 2. Create a new key under [API keys](https://platform.openai.com/api-keys) (starts with `sk-`).
 3. A payment method/credit is required; set it up under **Billing**.
 4. Paste the token into the app under **AI → OpenAI**.
-5. Adjust the model if you like (default: `gpt-4.1`).
+5. Adjust the model if you like. The newest one is preselected; smaller tiers cost less.
 
 ### Gemini (Google)
 
 1. Sign in at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) with a Google account.
 2. Choose **Create API key** and copy it.
 3. Paste the token into the app under **AI → Gemini**.
-4. Adjust the model if you like (default: `gemini-2.5-flash`).
+4. Adjust the model if you like. The newest one is preselected; smaller tiers cost less.
 
 Google offers a free Gemini tier that is usually enough for occasional posting.

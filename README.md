@@ -30,7 +30,7 @@ Es ist ein **persönlicher Ein-Nutzer-Client**: Token-basierte Anmeldung (kein O
 - **Netzwerkauswahl je Post:** Mastodon oder Bluesky einzeln abwählen; abgewählte Netzwerke werden weder generiert noch gesendet.
 - **Editierbar:** Text, ergänzende Hashtags (als Chips) und URL pro Netzwerk, mit Zeichen-/Graphem-Zähler (Mastodon-Regeln vs. Bluesky-Grapheme).
 - **Bluesky-Link-Karte editierbar:** Titel, Beschreibung und Vorschaubild vor dem Senden anpassen, oder die Karte ganz weglassen; klickbare Links und Hashtags (Facets über UTF-8-Byte-Offsets).
-- **Robustes Senden:** je Netzwerk unabhängig, mit Retry; Mastodon-Idempotenz gegen Doppelposts; transparenter Bluesky-Session-Refresh.
+- **Robustes Senden:** je Netzwerk unabhängig, mit Retry; feste Schlüssel gegen Doppelposts bei beiden Netzwerken; transparenter Bluesky-Session-Refresh.
 - **Anzeige:** Hell, Dunkel oder wie das System, App-Sprache Deutsch, Englisch oder Dänisch. Gestaltet in derselben Designsprache wie 1radioe: Schrift Mona Sans, Navy und Markenblau ([design/DESIGN.md](design/DESIGN.md)).
 - **Protokoll** der letzten Aktionen zur Fehlersuche — ohne Zugangsdaten.
 - **Datensparsam:** Tracking-Parameter werden aus geteilten URLs entfernt.

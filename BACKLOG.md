@@ -69,6 +69,23 @@ Seit V1:
   bzw. `#3D4A66` aus 1.1.1).
 - **v1.1.3** (2026-11-28): Tonalität Locker ohne Gedankenstriche, Emojis nur, wo sie Sinn ergeben
   (kein Emoji ist in Ordnung). Der gemeinsame Prompt setzt selbst keine Gedankenstriche mehr.
+- **v1.1.4** (2026-12-24): Befunde der Komplettprüfung von v1.1.3 behoben, je mit Regressionstest.
+  - **Doppelposts:** Senden ist gesperrt, solange etwas unterwegs ist; Bluesky-Posts tragen einen
+    festen Schlüssel (`rkey`), nach Fehlern sieht die App nach, ob der Post da ist; Sende-Status und
+    Schlüssel überleben den Prozess-Tod.
+  - **Vertauschte Artikel:** Ein neuer Artikel bricht Laden und Schreiben des alten ab, Ergebnisse
+    hängen an ihrer URL statt am Eingabefeld.
+  - **Tokens:** unsichtbare Zeichen fliegen beim Einfügen raus; Fehlertexte aus Bibliotheken kommen
+    nur noch geprüft in Anzeige und Protokoll; Token-Felder sind für die Tastatur Passwortfelder;
+    Debug-Builds loggen keine Bodys mehr.
+  - **KI:** keine eingebauten Standardmodelle mehr (sie wurden abgeschaltet), sondern das neueste aus
+    der Live-Liste; abgeschaltete Modelle ersetzt der Nachfolger derselben Stufe; „Token gültig"
+    heißt jetzt wirklich geprüft; Claude hat Platz zum Denken (8192 statt 1024 Tokens).
+  - **Robustheit:** jsoup 1.24.1 mit festem HTML-Parser (CVE-2026-75140), Längengrenzen für
+    Metadaten, große Bilder werden verkleinert dekodiert, ein beschädigter Zugangsspeicher wird neu
+    angelegt statt die App abstürzen zu lassen, ein getrenntes Bluesky-Konto bleibt getrennt.
+  - **Release-Ablauf:** Tests, Tag- und Signaturprüfung vor dem Veröffentlichen, Signieren und
+    Veröffentlichen in getrennten Jobs, Actions auf Commits festgelegt.
 
 ## Offen nach V1
 
@@ -84,6 +101,9 @@ Seit V1:
   AI Studio. Plan: Schätzung in der App aus den Token-Zahlen jeder Antwort mal Modellpreis, den
   Startwert trägt der Nutzer aus der Console ein, Anzeige als Balken wie bei Mammouth; dazu ein
   Link zur Billing-Seite. Zählt nur Scatters eigenen Verbrauch; Preise pflegt die App selbst.
+
+- **`http://`-Links** landen direkt in der Handeingabe, weil Android unverschlüsselte Verbindungen
+  sperrt. §12.3 Nr. 6 empfiehlt, einmal `https://` zu versuchen; noch nicht umgesetzt.
 
 ## Nach V1
 

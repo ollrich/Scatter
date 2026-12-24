@@ -7,11 +7,18 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /**
  * Wire-Modelle und Retrofit-Interfaces der KI-Backends. Mammouth und OpenAI teilen das
  * OpenAI-kompatible Schema (siehe [MammouthApi]); Claude und Gemini haben eigene.
  */
+
+/**
+ * Modell-Listen in einem Rutsch. Ohne Angabe liefern Anthropic 20 und Google 50 Einträge, und ein
+ * älteres, noch gültiges Modell sähe aus wie abgeschaltet.
+ */
+internal const val MODELS_PAGE_SIZE = 500
 
 // --- Anthropic (Claude): POST /v1/messages ---
 
@@ -30,7 +37,11 @@ data class AnthropicRequest(
 data class AnthropicContent(val type: String = "", val text: String? = null)
 
 @Serializable
-data class AnthropicResponse(val content: List<AnthropicContent> = emptyList()) {
+data class AnthropicResponse(
+    val content: List<AnthropicContent> = emptyList(),
+    /** Warum die Antwort endet: „end_turn" normal, „max_tokens" abgeschnitten, „refusal" abgelehnt. */
+    @SerialName("stop_reason") val stopReason: String? = null,
+) {
     fun firstText(): String? = content.firstOrNull { it.type == "text" }?.text
 }
 
@@ -46,6 +57,7 @@ interface AnthropicApi {
     suspend fun models(
         @Header("x-api-key") apiKey: String,
         @Header("anthropic-version") version: String,
+        @Query("limit") limit: Int,
     ): AnthropicModelsResponse
 }
 
@@ -92,7 +104,10 @@ interface GeminiApi {
     ): GeminiResponse
 
     @GET("v1beta/models")
-    suspend fun models(@Header("x-goog-api-key") apiKey: String): GeminiModelsResponse
+    suspend fun models(
+        @Header("x-goog-api-key") apiKey: String,
+        @Query("pageSize") pageSize: Int,
+    ): GeminiModelsResponse
 }
 
 @Serializable

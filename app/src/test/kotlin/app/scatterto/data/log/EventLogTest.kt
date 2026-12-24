@@ -1,6 +1,7 @@
 package app.scatterto.data.log
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,5 +37,11 @@ class EventLogTest {
         log.info("a")
         log.clear()
         assertTrue(log.entries.value.isEmpty())
+    }
+
+    @Test fun secretsNeverReachTheLog() {
+        val log = EventLog()
+        log.error("Unexpected char 0x200b in x-api-key value: sk-ant-GEHEIM")
+        assertFalse("GEHEIM" in log.formatted())
     }
 }

@@ -19,8 +19,7 @@ class ImageThumbnailer(private val client: OkHttpClient) {
     suspend fun downloadAsJpeg(imageUrl: String): ByteArray? = withContext(Dispatchers.IO) {
         runCatching {
             val bytes = fetch(imageUrl) ?: return@runCatching null
-            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                ?: return@runCatching null
+            val bitmap = decode(bytes) ?: return@runCatching null
             val scaled = scaleDown(bitmap, MAX_DIMENSION)
             compressUnderLimit(scaled)
         }.getOrNull()
@@ -38,6 +37,20 @@ class ImageThumbnailer(private val client: OkHttpClient) {
             if (source.request(MAX_DOWNLOAD_BYTES + 1)) return null // mehr Daten als erlaubt
             return source.readByteArray()
         }
+    }
+
+    /**
+     * Liest erst nur die Maße und dekodiert dann gleich verkleinert. Die Dateigröße allein schützt
+     * nicht: Ein kleines PNG kann ausgepackt mehrere Gigabyte belegen.
+     */
+    private fun decode(bytes: ByteArray): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, MAX_DIMENSION)
+        }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
     }
 
     private fun scaleDown(bitmap: Bitmap, maxDimension: Int): Bitmap {
@@ -61,9 +74,16 @@ class ImageThumbnailer(private val client: OkHttpClient) {
         return data
     }
 
-    private companion object {
-        const val MAX_DIMENSION = 1000
-        const val MAX_BLOB_BYTES = 1_000_000 // Bluesky-Blob-Limit ≈ 1 MB (§6)
-        const val MAX_DOWNLOAD_BYTES = 15L * 1024 * 1024 // Quellbild-Limit gegen OOM
+    companion object {
+        private const val MAX_DIMENSION = 1000
+        private const val MAX_BLOB_BYTES = 1_000_000 // Bluesky-Blob-Limit ≈ 1 MB (§6)
+        private const val MAX_DOWNLOAD_BYTES = 15L * 1024 * 1024 // Quellbild-Limit gegen OOM
+
+        /** Größte Zweierpotenz, bei der die lange Seite noch mindestens [maxDimension] misst. */
+        internal fun sampleSizeFor(width: Int, height: Int, maxDimension: Int): Int {
+            var sample = 1
+            while (maxOf(width, height) / (sample * 2) >= maxDimension) sample *= 2
+            return sample
+        }
     }
 }

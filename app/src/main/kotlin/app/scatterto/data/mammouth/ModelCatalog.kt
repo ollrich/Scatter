@@ -99,6 +99,20 @@ object ModelCatalog {
             .flatten()
     }
 
+    /**
+     * Ersatz für ein abgeschaltetes Modell: das neueste derselben Stufe (Sonnet bleibt Sonnet, der
+     * Preis also in der Größenordnung), sonst das neueste überhaupt. null, wenn es nichts anderes gibt.
+     */
+    fun successor(service: AiService, retired: String, allIds: List<String>): String? {
+        val others = if (service == AiService.MAMMOUTH) {
+            val provider = MammouthProvider.ofModel(retired) ?: MammouthProvider.DEFAULT
+            mammouthModels(provider, allIds)
+        } else {
+            directModels(service, allIds)
+        }.filter { it != retired }
+        return others.firstOrNull { tierOf(service, it) == tierOf(service, retired) } ?: others.firstOrNull()
+    }
+
     /** `X-YYYY-MM-DD` bzw. `X-NNNNNNNN` fliegt raus, wenn der Alias `X` existiert (sonst bleibt er). */
     private val DATED = Regex("""^(.*)-(\d{4}-\d{2}-\d{2}|\d{8})$""")
 

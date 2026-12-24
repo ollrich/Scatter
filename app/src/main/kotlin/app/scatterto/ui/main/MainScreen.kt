@@ -132,7 +132,8 @@ fun MainScreen(
     val blueskyCount = blueskyLength(blueskyPost)
     val mastoOver = state.mastodonSendable && mastodonCount > state.mastodonMaxChars
     val blueskyOver = state.blueskySendable && blueskyCount > 300
-    val canSend = state.hasSendableTarget && !mastoOver && !blueskyOver
+    val canSend = state.hasSendableTarget && !mastoOver && !blueskyOver &&
+        !state.isSending && !state.isGenerating
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -166,7 +167,7 @@ fun MainScreen(
                         allSent = state.allSent,
                         canSend = canSend,
                         showRegenerate = state.aiEnabled,
-                        regenerateEnabled = !state.aiTokenMissing,
+                        regenerateEnabled = !state.aiTokenMissing && !state.isSending,
                         isGenerating = state.isGenerating,
                         onRegenerate = {
                             if (state.postsEdited) confirmRegenerate = true else viewModel.regenerate()

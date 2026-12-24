@@ -115,8 +115,9 @@
     <string name="save">Speichern</string>
     <string name="validate_checking">Prüfe Token …</string>
     <string name="validate_valid">Token gültig ✓</string>
-    <string name="validate_invalid">Token/Modell nicht prüfbar</string>
+    <string name="validate_invalid">Token gültig, aber dieses Modell gibt es dort nicht</string>
     <string name="validate_offline">Nicht prüfbar (offline?)</string>
+    <string name="validate_failed">Prüfung fehlgeschlagen: %1$s</string>
     <string name="ai_budget_label">API-Guthaben</string>
     <string name="ai_budget_value">%1$s von %2$s verbraucht</string>
     <string name="ai_budget_reset">Neues Kontingent am %1$s</string>
@@ -172,6 +173,7 @@
     <string name="log_ai_error">KI: %1$s</string>
     <string name="log_ai_generating">KI: %1$s / %2$s, Medium %3$s</string>
     <string name="log_ai_retry_400">KI: HTTP 400, Retry ohne response_format/temperature</string>
+    <string name="log_ai_model_replaced">KI: %1$s gibt es nicht mehr, nutze %2$s</string>
     <string name="log_unknown">unbekannt</string>
     <string name="log_masto_sending">Mastodon: sende …</string>
     <string name="log_masto_posted">Mastodon: gepostet</string>
@@ -185,6 +187,8 @@
     <string name="log_bsky_embed_rejected">Bluesky: Embed abgelehnt (%1$s), sende ohne Karte</string>
     <string name="log_bsky_token_expired">Bluesky: Zugriffstoken abgelaufen, erneuere Session automatisch</string>
     <string name="log_bsky_refresh_failed">Bluesky: Refresh fehlgeschlagen, neue Session aus App-Password</string>
+    <string name="log_bsky_already_there">Bluesky: Post war schon angekommen</string>
+    <string name="log_credentials_reset">Gespeicherte Zugangsdaten waren nicht lesbar und wurden zurückgesetzt. Bitte Konten und KI neu einrichten.</string>
 
     <!-- Aktionen / A11y -->
     <string name="back">Zurück</string>
@@ -202,7 +206,11 @@
     <string name="error_ai_empty">Leere KI-Antwort.</string>
     <string name="error_ai_bad_json">KI-Antwort nicht im erwarteten Format.</string>
     <string name="error_ai_no_text">KI-Antwort ohne Post-Text.</string>
+    <string name="error_ai_truncated">Die KI-Antwort wurde abgeschnitten. Bitte noch einmal generieren.</string>
+    <string name="error_ai_refused">Die KI hat die Anfrage abgelehnt.</string>
+    <string name="error_ai_no_model">Kein passendes KI-Modell gefunden. Bitte in den KI-Einstellungen eins wählen.</string>
     <string name="error_bsky_no_did">Bluesky-Konto ohne gespeicherte ID. Bitte neu verbinden.</string>
     <string name="status_timeout_safe">Zeitüberschreitung. Erneut versuchen ist sicher.</string>
     <string name="status_uncertain">Unklar. Bitte im Bluesky-Profil prüfen.</string>
+    <string name="status_uncertain_masto">Unklar. Bitte im Mastodon-Profil prüfen.</string>
 </resources>

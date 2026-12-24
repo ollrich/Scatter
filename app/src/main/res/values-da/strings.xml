@@ -115,8 +115,9 @@
     <string name="save">Gem</string>
     <string name="validate_checking">Kontrollerer token …</string>
     <string name="validate_valid">Token gyldig ✓</string>
-    <string name="validate_invalid">Token/model kan ikke bekræftes</string>
+    <string name="validate_invalid">Token gyldig, men denne model findes ikke der</string>
     <string name="validate_offline">Kan ikke bekræftes (offline?)</string>
+    <string name="validate_failed">Kontrollen mislykkedes: %1$s</string>
     <string name="ai_budget_label">API-kredit</string>
     <string name="ai_budget_value">%1$s af %2$s brugt</string>
     <string name="ai_budget_reset">Nulstilles den %1$s</string>
@@ -172,6 +173,7 @@
     <string name="log_ai_error">AI: %1$s</string>
     <string name="log_ai_generating">AI: %1$s / %2$s, medie %3$s</string>
     <string name="log_ai_retry_400">AI: HTTP 400, prøver igen uden response_format/temperature</string>
+    <string name="log_ai_model_replaced">AI: %1$s findes ikke længere, bruger %2$s</string>
     <string name="log_unknown">ukendt</string>
     <string name="log_masto_sending">Mastodon: sender …</string>
     <string name="log_masto_posted">Mastodon: sendt</string>
@@ -185,6 +187,8 @@
     <string name="log_bsky_embed_rejected">Bluesky: embed afvist (%1$s), sender uden kort</string>
     <string name="log_bsky_token_expired">Bluesky: adgangstoken udløbet, fornyer session automatisk</string>
     <string name="log_bsky_refresh_failed">Bluesky: fornyelse mislykkedes, ny session fra app-adgangskode</string>
+    <string name="log_bsky_already_there">Bluesky: opslaget var allerede nået frem</string>
+    <string name="log_credentials_reset">Gemte adgangsdata kunne ikke læses og er blevet nulstillet. Opsæt konti og AI igen.</string>
 
     <!-- Handlinger / a11y -->
     <string name="back">Tilbage</string>
@@ -202,7 +206,11 @@
     <string name="error_ai_empty">Tomt AI-svar.</string>
     <string name="error_ai_bad_json">AI-svaret er ikke i det forventede format.</string>
     <string name="error_ai_no_text">AI-svaret indeholder ingen indlægstekst.</string>
+    <string name="error_ai_truncated">AI-svaret blev afkortet. Generér venligst igen.</string>
+    <string name="error_ai_refused">AI’en afviste anmodningen.</string>
+    <string name="error_ai_no_model">Ingen passende AI-model fundet. Vælg en i AI-indstillingerne.</string>
     <string name="error_bsky_no_did">Bluesky-kontoen mangler et gemt ID. Forbind venligst igen.</string>
     <string name="status_timeout_safe">Timeout. Det er sikkert at prøve igen.</string>
     <string name="status_uncertain">Uklart. Tjek venligst din Bluesky-profil.</string>
+    <string name="status_uncertain_masto">Uklart. Tjek venligst din Mastodon-profil.</string>
 </resources>

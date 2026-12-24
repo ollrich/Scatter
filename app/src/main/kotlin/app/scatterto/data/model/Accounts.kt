@@ -50,4 +50,8 @@ data class BlueskyAccount(
     val postLanguage: String = "",
 ) {
     val effectiveLanguage: String get() = postLanguage.ifBlank { "en" }
+
+    /** Dasselbe Konto, unabhängig vom Stand der Session. */
+    fun isSameAccountAs(other: BlueskyAccount): Boolean =
+        identifier == other.identifier && pdsUrl == other.pdsUrl
 }
