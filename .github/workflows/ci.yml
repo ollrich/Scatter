@@ -27,8 +27,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - name: Unit-Tests + Debug-Build
-        run: ./gradlew testDebugUnitTest assembleDebug
+      # Der Release-Build (hier unsigniert) läuft mit, damit R8-Fehler vor dem Taggen auffallen und
+      # seine Abhängigkeiten im Cache liegen: release.yml liest den Cache nur, gefüllt wird er hier.
+      - name: Unit-Tests + Debug- und Release-Build
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease
 
   # Meldet GitHub alle Gradle-Abhängigkeiten, auch die mittelbaren. Aus den Gradle-Dateien allein
   # liest GitHub sie nicht heraus, und ohne die Liste warnt Dependabot vor keiner Lücke.
